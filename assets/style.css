@@ -132,6 +132,12 @@ label { display: block; font-size: 13px; font-weight: 600; color: var(--mu); mar
 .prose .gallery:has(> :only-child) { grid-template-columns: minmax(0, 1fr); max-width: 62%; margin-inline: auto; }
 @media (max-width: 600px) { .prose .gallery { grid-template-columns: minmax(0, 1fr); gap: 16px; } .prose .gallery:has(> :only-child) { max-width: none; } }
 .prose .gallery img { width: 100%; max-height: 520px; object-fit: contain; margin: 0 auto; background: var(--card); }
+/* 「是誰說的」小提示 */
+.who { border-bottom: 1.5px dotted var(--gold); cursor: help; border-radius: 2px; }
+.who:hover, .who:focus-visible { background: var(--gold-soft); outline: none; }
+.who-tip { position: fixed; z-index: 120; width: min(340px, calc(100vw - 24px)); background: var(--card); color: var(--ink); border: 1px solid var(--ln); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.7; box-shadow: 0 12px 32px -12px rgba(0,0,0,.4); pointer-events: none; }
+.who-tip p { margin: 0; }
+.who-tip p + p { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ln); color: var(--mu); }
 .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(14,12,10,.88); display: grid; place-items: center; padding: 16px; cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 .lightbox p { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; color: #eee; margin: 0; font-size: 14px; }

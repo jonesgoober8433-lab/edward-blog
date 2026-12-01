@@ -1,5 +1,5 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE } from "./store.js?v=20261128173936";
+import { store, MODE } from "./store.js?v=20261201023854";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +25,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261128173936 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261201023854 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -39,6 +39,9 @@ export function md(text, { embed = true } = {}) {
   let html = window.marked ? window.marked.parse(text || "", { breaks: true }) : esc(text);
   html = html.replace(/<img([^>]*?)src="media\/([A-Za-z0-9_-]+)"/g, `<img$1src="${PIXEL}" data-media="$2" class="media-loading"`);
   html = window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
+  // 「是誰說的」小提示：寫成 [[顯示的名字|簡介]]，滑鼠移上去（手機點一下）會跳出簡介；簡介裡的 § 代表換段。
+  // 放在消毒之後處理：簡介文字已被 markdown 跳脫過，不含 < >，不會夾帶程式。
+  html = html.replace(/\[\[([^\[\]|<>]+)\|([^\[\]<>]+)\]\]/g, (m, t, tip) => `<span class="who" tabindex="0" role="button" data-tip="${tip}">${t}</span>`);
   // 次要資訊的標示框（例：「本文寫於…」、開頭寫【備註】）＝小字備註；其他標示框是重要內文，維持原本大小
   html = html.replace(/<blockquote>(\s*<p>\s*)(本文寫於|【備註】|ℹ️)/g, (m, sp, k) => `<blockquote class="note">${sp}${k === "【備註】" ? "" : k}`);
   // 圖片大小：說明文字最後加 |小 |中 |大（例：![填表範例|小](...)）
