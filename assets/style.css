@@ -811,3 +811,20 @@ body.resizing { cursor: col-resize; user-select: none; }
 .fw-map { font-size: 14px; font-weight: 600; color: var(--navy-2); }
 .fmap-stage { scroll-margin-top: 80px; }
 .fmap-stage h2 { scroll-margin-top: 80px; }
+
+/* 左右滑動卡片（:::cards ／ === 標題 ／ :::）：並排、露出下一張一角，右下有箭頭 */
+.prose .cards { margin: 22px 0 26px; }
+.prose .cards-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; border-radius: 14px; }
+.prose .cards-track::-webkit-scrollbar { display: none; }
+.prose .cards-track:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.prose .cs { flex: 0 0 84%; scroll-snap-align: start; background: var(--card); border: 1px solid var(--ln); border-radius: 14px; padding: 16px 20px; min-width: 0; }
+.prose .cs-title { font: 700 19px/1.4 var(--serif); color: var(--ink); padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--ln); }
+.prose .cs-body > :first-child { margin-top: 0; }
+.prose .cs-body > :last-child { margin-bottom: 0; }
+.prose .cards-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.prose .cards-count { font: 700 14px/1 var(--serif); color: var(--ink); }
+.prose .cards-hint { font-size: 13px; color: var(--mu); flex: 1; }
+.prose .cards-nav button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--ln); background: var(--card); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.prose .cards-nav button:hover:not(:disabled) { background: var(--gold-soft); }
+.prose .cards-nav button:disabled { opacity: .3; cursor: default; }
+@media (max-width: 600px) { .prose .cs { flex-basis: 88%; padding: 14px 16px; } .prose .cs-title { font-size: 18px; } .prose .cards-hint { font-size: 12px; } }

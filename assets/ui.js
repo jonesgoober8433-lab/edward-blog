@@ -36,7 +36,10 @@ export const fmtTime = ms => ms ? new Date(ms).toLocaleString("zh-TW", { year: "
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 // Markdown → 安全的 HTML。照片庫的圖寫成 ![說明](media/ID)；YouTube 網址單獨一行會變成內嵌影片
 export function md(text, { embed = true } = {}) {
-  let html = window.marked ? window.marked.parse(text || "", { breaks: true }) : esc(text);
+  // 左右滑動卡片：  :::cards  ←→  === 卡片標題  ←→  :::   （每張卡片用「=== 標題」開頭；整塊先抽出來，最後換成卡片版面）
+  const cardBlocks = [];
+  text = (text || "").replace(/^:::cards[ \t]*\r?\n([\s\S]*?)\r?\n:::[ \t]*$/gm, (m, inner) => `\n\n@@CARDS${cardBlocks.push(inner) - 1}@@\n\n`);
+  let html = window.marked ? window.marked.parse(text, { breaks: true }) : esc(text);
   html = html.replace(/<img([^>]*?)src="media\/([A-Za-z0-9_-]+)"/g, `<img$1src="${PIXEL}" data-media="$2" class="media-loading"`);
   html = window.DOMPurify ? window.DOMPurify.sanitize(html) : html;
   // 「是誰說的」小提示：寫成 [[顯示的名字|簡介]]，滑鼠移上去（手機點一下）會跳出簡介；簡介裡的 § 代表換段。
@@ -72,7 +75,21 @@ export function md(text, { embed = true } = {}) {
     if (!/\bdecoding=/.test(attrs)) attrs += ' decoding="async"';
     return `<img${attrs}>`;
   });
+  if (cardBlocks.length) html = html.replace(/<p>@@CARDS(\d+)@@<\/p>/g, (m, n) => cardsHtml(cardBlocks[+n], embed));
   return html;
+}
+// 左右滑動卡片：每張卡片的內文再跑一次 md()，所以卡片裡也能用粗體、[[名字|簡介]] 等寫法
+function cardsHtml(inner, embed) {
+  const parts = inner.split(/^===[ \t]*(.*)$/m); // [前言, 標題1, 內文1, 標題2, 內文2…]
+  const slides = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    const body = (parts[i + 1] || "").trim();
+    slides.push(`<section class="cs" role="group" aria-label="${esc(parts[i].trim())}"><div class="cs-title">${esc(parts[i].trim())}</div><div class="cs-body">${md(body, { embed })}</div></section>`);
+  }
+  if (!slides.length) return "";
+  return `<div class="cards" data-cards><div class="cards-track">${slides.join("")}</div>
+    <div class="cards-nav"><span class="cards-count" aria-live="polite"></span><span class="cards-hint">左右滑動或按箭頭</span>
+    <button type="button" class="cards-prev" aria-label="上一個">‹</button><button type="button" class="cards-next" aria-label="下一個">›</button></div></div>`;
 }
 // 自己網站的頁面，書籤卡片用專屬封面圖（不用 🔗）
 const BM_THUMBS = { "intro.html": "images/intro-3d-thumb.jpg" };

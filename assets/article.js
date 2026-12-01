@@ -62,7 +62,30 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     box.onclick = () => box.remove(); document.body.append(box);
   }));
   mountWho(art);
+  mountCards(art);
   buildToc(art);
+}
+
+// 左右滑動卡片：箭頭、第幾張／共幾張、滑到頭時箭頭變淡（寫法見 ui.js 的 md()）
+function mountCards(art) {
+  art.querySelectorAll(".cards").forEach(box => {
+    const track = box.querySelector(".cards-track"), slides = [...track.children];
+    const prev = box.querySelector(".cards-prev"), next = box.querySelector(".cards-next"), count = box.querySelector(".cards-count");
+    const step = () => slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 12);
+    const cur = () => Math.min(slides.length - 1, Math.round(track.scrollLeft / step()));
+    const sync = () => {
+      const i = cur();
+      count.textContent = `${i + 1} / ${slides.length}`;
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    prev.onclick = () => track.scrollBy({ left: -step(), behavior: "smooth" });
+    next.onclick = () => track.scrollBy({ left: step(), behavior: "smooth" });
+    track.addEventListener("scroll", sync, { passive: true });
+    track.tabIndex = 0;
+    track.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); next.click(); } if (e.key === "ArrowLeft") { e.preventDefault(); prev.click(); } });
+    sync();
+  });
 }
 
 // 「是誰說的」小提示：滑鼠移上去、鍵盤聚焦、手機點一下，都會跳出簡介（寫法見 ui.js 的 md()）
