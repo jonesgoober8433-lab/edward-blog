@@ -828,3 +828,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .prose .cards-nav button:hover:not(:disabled) { background: var(--gold-soft); }
 .prose .cards-nav button:disabled { opacity: .3; cursor: default; }
 @media (max-width: 600px) { .prose .cs { flex-basis: 88%; padding: 14px 16px; } .prose .cs-title { font-size: 18px; } .prose .cards-hint { font-size: 12px; } }
+
+/* 文章裡用後台紅色（#B23B3B）標的重點，在深色模式自動換成亮一點的紅，不然看不清楚 */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prose span[style*="B23B3B" i] { color: #FF7B7B !important; } }
+:root[data-theme="dark"] .prose span[style*="B23B3B" i] { color: #FF7B7B !important; }
