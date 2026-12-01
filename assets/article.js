@@ -1,6 +1,6 @@
 // 文章頁畫面（正式文章頁 post.html 與後台裝置預覽 preview.html 共用）
-import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261128030513";
-import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261128030513";
+import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261201022919";
+import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261201022919";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
 const ICON_ARROW = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
@@ -57,7 +57,38 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     pre.classList.add("has-copy"); pre.append(b);
   });
   // 2026-11-28 Edward 指示：文章裡的圖片一律不能點開放大（拿掉 lightbox）
+  mountWho(art);
   buildToc(art);
+}
+
+// 「是誰說的」小提示：滑鼠移上去、鍵盤聚焦、手機點一下，都會跳出簡介（寫法見 ui.js 的 md()）
+let whoTip = null, whoOn = null;
+function hideWho() { if (whoTip) whoTip.hidden = true; whoOn = null; }
+function showWho(el) {
+  if (!whoTip) {
+    whoTip = document.createElement("div"); whoTip.className = "who-tip"; whoTip.setAttribute("role", "tooltip"); whoTip.hidden = true; document.body.append(whoTip);
+    document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest(".who")) hideWho(); });
+    window.addEventListener("scroll", hideWho, { passive: true });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") hideWho(); });
+  }
+  whoOn = el;
+  whoTip.replaceChildren(...(el.dataset.tip || "").split("§").map(t => { const p = document.createElement("p"); p.textContent = t.trim(); return p; }));
+  whoTip.hidden = false;
+  const r = el.getBoundingClientRect(), w = whoTip.offsetWidth, h = whoTip.offsetHeight, pad = 12;
+  let left = Math.min(Math.max(pad, r.left + r.width / 2 - w / 2), innerWidth - w - pad);
+  let top = r.top - h - 10; if (top < pad) top = r.bottom + 10;
+  whoTip.style.left = left + "px"; whoTip.style.top = top + "px";
+}
+function mountWho(art) {
+  // 手機（沒有滑鼠移上去）只靠「點一下顯示、再點一下收起」；電腦用滑鼠移上去或鍵盤聚焦
+  const touch = () => matchMedia("(hover: none)").matches;
+  art.querySelectorAll(".who").forEach(el => {
+    el.addEventListener("mouseenter", () => { if (!touch()) showWho(el); });
+    el.addEventListener("mouseleave", () => { if (!touch() && whoOn === el) hideWho(); });
+    el.addEventListener("focus", () => { if (!touch()) showWho(el); });
+    el.addEventListener("blur", () => { if (!touch() && whoOn === el) hideWho(); });
+    el.addEventListener("click", () => { touch() && whoOn === el && !whoTip.hidden ? hideWho() : showWho(el); });
+  });
 }
 
 // 右下角「大綱」按鈕：列出文章的大標、小標，點了直接跳過去
