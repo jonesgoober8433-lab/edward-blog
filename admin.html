@@ -246,6 +246,7 @@
 import { store, MODE, newId, isLive } from "./assets/store.js?v=20261201114512";
 import { header, footer, esc, fmtTime, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261201114512";
 import { tidyLines } from "./assets/tidy.js?v=20261201114512";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261201114512";
 import { initMedia } from "./assets/media.js?v=20261201114512";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
@@ -457,6 +458,7 @@ function start() {
   try { mode = localStorage.getItem("eb-editor-mode") === "visual" ? "visual" : "md"; } catch (e) { }
   const td = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced", emDelimiter: "*" });
   if (window.turndownPluginGfm) td.use(window.turndownPluginGfm.gfm);
+  addSpecialRules(td);          // 名字提示 [[名字|簡介]]、左右滑動卡片 :::cards
   td.addRule("img", {          // 圖片：照片庫的圖寫回 media/ID，大小寫回 |小 |中 |大
     filter: "img",
     replacement: (c, n) => {
