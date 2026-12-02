@@ -123,10 +123,11 @@ function knowCard(b) {
     ${k.takeaway ? `<p class="bf-ktake"><b>✅ 一句話記住</b>${esc(k.takeaway)}</p>` : ""}
   </section>`;
 }
+const joinHref = date => `login.html?apply=1&next=${encodeURIComponent(`brief.html?d=${date}`)}`;
 // 沒登入的訪客：新聞看前一半，後面只留標題（Edward 2026-12-02）。早報資料本身是公開檔案，這道牆只是畫面上的。
 export const freeCount = n => Math.max(1, Math.floor(n / 2));
-const LOCK = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/></svg>`;
-function lockedItem(c, i) {
+const LOCK = `<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 10.5V7a4 4 0 0 1 7.8-1.3"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/></svg>`;
+function lockedItem(c, i, date) {
   // 鎖住的只放開頭一小段做半透明效果，分析、推估、小知識都不放進畫面
   const teaser = [...factsText(c)].slice(0, 70).join("");
   return `
@@ -134,7 +135,7 @@ function lockedItem(c, i) {
         ${cover(c)}
         <div class="bf-txt">
           <span class="bf-no">${i + 1}</span><h2><span class="bf-lk">${LOCK}</span>${esc(c.title)}</h2>
-          <div class="bf-veil"><p aria-hidden="true">${esc(teaser)}…</p><a class="bf-veil-ico" href="#join" aria-label="註冊後解鎖">${LOCK}</a></div>
+          <div class="bf-veil"><p aria-hidden="true">${esc(teaser)}…</p><a class="bf-veil-ico" href="${joinHref(date)}" aria-label="免費註冊解鎖：${esc(c.title)}">${LOCK}</a></div>
         </div>
       </article>`;
 }
@@ -143,10 +144,10 @@ function joinCard(b, rest) {
   if (!what) return "";
   const next = encodeURIComponent(`brief.html?d=${b.date}`);
   return `<section class="bf-join" id="join">
-    <span class="bf-join-ico">${LOCK}</span>
+    <a class="bf-join-ico" href="${joinHref(b.date)}" aria-label="免費註冊">${LOCK}</a>
     <h3>解鎖${what}</h3>
     <p>免費註冊，立刻看完整早報</p>
-    <a class="btn" href="login.html?apply=1&next=${next}">免費註冊</a>
+    <a class="btn" href="${joinHref(b.date)}">免費註冊</a>
     <p class="bf-join-in">已經是會員？<a href="login.html?next=${next}">登入</a></p>
   </section>`;
 }
@@ -158,7 +159,7 @@ export function renderBrief(el, b, { gate = false } = {}) {
     <div class="bf-head"><span class="tag">每日財經早報</span><h1>${fmtDay(b.date)}</h1>
       ${b.headline ? `<p class="bf-lead">${esc(b.headline)}</p>` : ""}</div>
     ${marketStrip(b.market)}
-    <div class="bf-items">${b.items.map((c, i) => i >= free ? lockedItem(c, i) : `
+    <div class="bf-items">${b.items.map((c, i) => i >= free ? lockedItem(c, i, b.date) : `
       <article class="bf-item" id="news-${esc(c.id)}">
         ${cover(c)}
         <div class="bf-txt">
