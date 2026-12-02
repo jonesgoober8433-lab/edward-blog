@@ -26,9 +26,9 @@ window.BLOG_CONFIG = {
   // 會員功能開關：false＝先隱藏「會員專區」與註冊（Edward 2026-11-17：之後再想怎麼用）
   membersEnabled: true,
   // Google 登入按鈕：Firebase 主控台開啟 Google 登入後改成 true
-  googleLogin: false,
+  googleLogin: true,
   // 比對 Notion 客戶名單的 Apps Script 網址（部署後貼上）；留空＝只記稱呼、不比對
-  notionSync: "",
+  notionSync: "https://script.google.com/macros/s/AKfycbwsPJFCZuvkjfO8uaEFGyzL9Ny4iWGPVZ5aW3n6cq_37ZSvtUBdwNMzhaev_Z_XrqXi/exec",
   // VIP 歡迎動畫款式："a" 燙金卡翻面、"b" 金粉飄落、"c" 絲絨幕簾
   vipWelcome: "b",
   // 有人申請會員時，送一份到 Edward 的 Google 表單（表單會寄 Email 通知他）。action 留空＝不通知
