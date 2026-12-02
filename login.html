@@ -15,17 +15,17 @@
 <body>
 <main><div class="wrap">
   <div class="auth">
-    <h1>歡迎回來</h1>
-    <p class="stamp" id="sub">會員登入後可以看 VIP 文章；還沒有帳號請按「申請會員」。</p>
-    <div class="tabs"><button class="on" data-t="in">登入</button><button data-t="up">申請會員</button></div>
+    <h1 id="ttl">歡迎回來</h1>
+    <p class="stamp" id="sub">登入後可以看完整早報。<br>還沒有帳號請按「免費註冊」。</p>
+    <div class="tabs"><button class="on" data-t="in">登入</button><button data-t="up">免費註冊</button></div>
     <form id="f" autocomplete="on">
-      <div id="nameBox" hidden><label for="name">全名</label><input id="name" autocomplete="name" placeholder="請填真實姓名，方便 Edward 確認身分"></div>
+      <div id="nameBox" hidden><label for="name">全名</label><input id="name" autocomplete="name" placeholder="請填真實姓名"></div>
       <label for="email">Email</label><input id="email" type="email" required autocomplete="username">
       <p class="msg" id="emailHint" style="margin:4px 0 0"></p>
       <div id="email2Box" hidden><label for="email2">再輸入一次 Email（避免打錯）</label><input id="email2" type="email" autocomplete="off"></div>
       <label for="pw">密碼</label><div class="pwbox"><input id="pw" type="password" required minlength="6" autocomplete="current-password"><button type="button" id="eye" class="eye" aria-label="顯示密碼" aria-pressed="false">顯示</button></div>
       <div id="pw2Box" hidden><label for="pw2">再輸入一次密碼</label><input id="pw2" type="password" minlength="6" autocomplete="new-password"></div>
-      <p class="stamp" id="upNote" hidden style="margin:10px 0 0">送出後會由 Edward 審核，通過後就能看 VIP 文章。你的密碼經過加密保存，任何人（包括 Edward）都看不到。</p>
+      <p class="stamp" id="upNote" hidden style="margin:10px 0 0">註冊後馬上可以看完整早報。<br>Edward 的客戶可再開通 VIP。<br>密碼經過加密保存，<br>任何人（包括 Edward）都看不到。</p>
       <button class="btn" style="width:100%;margin-top:18px" id="go">登入</button>
       <div class="msg" id="msg"></div>
       <p style="text-align:center;margin:8px 0 0"><a href="#" id="forgot" class="stamp">忘記密碼？</a></p>
@@ -35,14 +35,13 @@
 </div></main>
 <script type="module">
 import { store, MODE } from "./assets/store.js?v=20261202162208";
-import { header, footer } from "./assets/ui.js?v=20261202162208";
+import { header, footer, esc } from "./assets/ui.js?v=20261202162208";
 header(""); footer();
 let mode = "in";
 const $ = id => document.getElementById(id);
 if (MODE === "demo") $("demoNote").hidden = false;
 // 會員功能關閉時：隱藏「註冊會員」分頁（示範模式在本機仍保留，才能建立第一個管理員）
 if (!window.BLOG_CONFIG.membersEnabled && MODE !== "demo") document.querySelector('.tabs [data-t="up"]').hidden = true;
-if (new URLSearchParams(location.search).get("apply")) document.querySelector('.tabs [data-t="up"]').click();
 $("eye").addEventListener("click", () => {
   const show = $("pw").type === "password";
   $("pw").type = show ? "text" : "password";
@@ -77,25 +76,29 @@ function notifyEdward(u) {
   if (f.time) body.append(f.time, new Date().toLocaleString("zh-TW", { hour12: false }));
   fetch(f.action, { method: "POST", mode: "no-cors", body }).catch(() => { });
 }
-function showPending(u) {
+function showWelcome(u) {
   const d = document.createElement("dialog"); d.className = "pending-dlg";
-  d.innerHTML = `<div style="font-size:40px">⏳</div><h2>正在取得授權</h2>
-    <p>${u.name} 您好，已收到您的會員申請。</p>
-    <p class="msgbox" style="text-align:left">📧 請到信箱 <b>${u.email}</b> 點「驗證 Email」的連結（沒看到請查垃圾信件匣）。驗證完成，Edward 才能開通。</p>
-    <p class="stamp">Edward 確認後就會開通，開通後用這組 Email 和密碼登入，就能看 VIP 文章。</p>
-    <a class="btn" href="member.html" style="margin-top:8px">我知道了</a>`;
+  d.innerHTML = `<div style="font-size:40px">🎉</div><h2>註冊完成</h2>
+    <p>${esc(u.name)} 您好，<br>現在可以看完整早報了。</p>
+    <p class="msgbox" style="text-align:left">📧 <b>Edward 的客戶要開通 VIP：</b><br>1. 到信箱 <b>${esc(u.email)}</b> 點驗證連結（沒看到請查垃圾信件匣）<br>2. 跟 Edward 說一聲</p>
+    <a class="btn" href="${esc(nextUrl() || "brief.html")}" style="margin-top:8px">開始閱讀</a>`;
+  d.addEventListener("cancel", e => e.preventDefault());
   document.body.append(d); d.showModal();
 }
 const next = new URLSearchParams(location.search).get("next");
-const goNext = u => location.href = next && !/^https?:|^\/\//.test(next) ? next : (u.isAdmin ? "admin.html" : "member.html");
+const nextUrl = () => next && !/^[a-z][a-z0-9+.-]*:|^[\/\\]{2}/i.test(next.trim()) ? next : "";
+const goNext = u => location.href = nextUrl() || (u.isAdmin ? "admin.html" : u.approved ? "member.html" : "brief.html");
 
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   mode = b.dataset.t; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-  $("nameBox").hidden = $("pw2Box").hidden = $("upNote").hidden = $("email2Box").hidden = mode !== "up"; $("go").textContent = mode === "up" ? "送出會員申請" : "登入";
+  $("nameBox").hidden = $("pw2Box").hidden = $("upNote").hidden = $("email2Box").hidden = mode !== "up"; $("go").textContent = mode === "up" ? "註冊" : "登入";
+  $("ttl").textContent = mode === "up" ? "加入會員" : "歡迎回來";
   $("name").required = $("pw2").required = $("email2").required = mode === "up";
   $("pw").autocomplete = mode === "up" ? "new-password" : "current-password"; $("msg").textContent = "";
 });
+// 要等上面的分頁按鈕接好，網址帶 ?apply=1 才切得到註冊分頁
+if (new URLSearchParams(location.search).get("apply")) document.querySelector('.tabs [data-t="up"]').click();
 $("f").addEventListener("submit", async e => {
   e.preventDefault(); $("go").disabled = true; $("msg").className = "msg"; $("msg").textContent = "處理中…";
   try {
@@ -106,7 +109,7 @@ $("f").addEventListener("submit", async e => {
       if ($("pw").value !== $("pw2").value) throw new Error("兩次輸入的密碼不一樣");
       const u = await store.signUp($("email").value, $("pw").value, $("name").value.trim());
       notifyEdward(u);
-      showPending(u);
+      showWelcome(u);
       return;
     }
     const u = await store.signIn($("email").value, $("pw").value);

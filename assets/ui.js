@@ -180,7 +180,11 @@ export function header(active = "") {
   };
   draw(null, false);
   if (!window.__ebThemeSync) { window.__ebThemeSync = 1; addEventListener("eb-theme", () => { const b = document.getElementById("themeBtn"); if (b) { b.outerHTML = themeBtn(); document.getElementById("themeBtn").onclick = toggleTheme; } }); }
-  store.onAuth(u => draw(u, true));
+  store.onAuth(u => {
+    // 記住這台裝置有沒有登入，早報頁一打開就知道要不要擋
+    try { u ? localStorage.setItem("eb-signed", "1") : localStorage.removeItem("eb-signed"); } catch (e) { }
+    draw(u, true);
+  });
 }
 
 // 黑暗／日光模式切換鈕（右上角）

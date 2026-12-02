@@ -29,9 +29,10 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     ${p.locked
       ? `<p class="prose">${esc(p.summary || "")}</p>
          <div class="paywall">${user && !user.approved
-           ? `<h3>⏳ 正在取得授權</h3><p>你的會員申請已送出，Edward 確認後就能看這篇 VIP 文章。</p>`
-           : `<h3>🔒 這篇是 VIP 文章</h3><p>VIP 文章只開放給會員，申請後由 Edward 審核開通。</p>
-         <a class="btn" href="login.html?next=${encodeURIComponent(loginNext)}&apply=1">申請會員</a>　<a class="btn ghost" href="login.html?next=${encodeURIComponent(loginNext)}">會員登入</a>`}</div>`
+           ? `<h3>🔒 這篇是 VIP 文章</h3><p>你目前是一般會員。<br>Edward 的客戶開通 VIP 後就能看。</p>
+           <a class="btn" href="member.html">查看開通方式</a>`
+           : `<h3>🔒 這篇是 VIP 文章</h3><p>Edward 客戶的專屬內容。<br>客戶免費註冊後，由 Edward 開通。</p>
+         <a class="btn" href="login.html?next=${encodeURIComponent(loginNext)}&apply=1">免費註冊</a>　<a class="btn ghost" href="login.html?next=${encodeURIComponent(loginNext)}">會員登入</a>`}</div>`
       : `<div class="prose" id="prose">${md(p.body)}</div>`}
     ${(p.tags || []).length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => `<a href="index.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("　")}</p>` : ""}
     ${CFG.bookingUrl ? `<div class="cta"><div><b>想知道自己的情況怎麼規劃？</b><br><span style="opacity:.85">跟錢有關的問題，都可以找我！${esc(CFG.bookingNote || "")}。</span></div><a class="btn" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約諮詢</a></div>` : ""}
