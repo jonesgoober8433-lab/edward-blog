@@ -993,3 +993,20 @@ dialog.vipw { position: fixed; inset: 0; width: 100%; height: 100%; max-width: n
 .prose .ck-foot.done .ck-count { color: var(--good); font-weight: 700; }
 .prose .ck-reset { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--mu); text-decoration: underline; cursor: pointer; }
 .prose .ck-reset[hidden] { display: none; }
+
+/* ===== 可填寫表單 ===== */
+.prose input.fill { width: 4.5em; display: inline-block; max-width: 100%; margin: 0 2px; padding: 2px 8px; font-size: 16px; line-height: 1.5; text-align: center; background: var(--card); border: 1px solid var(--ln); border-bottom: 2px solid var(--gold); border-radius: 6px; }
+.prose input.fill.wide { display: block; width: 100%; min-width: 5.5em; margin: 0; text-align: left; }
+.prose table.fill-table td { vertical-align: middle; }
+.prose table.fill-table td:has(input.fill:not(.wide)) { white-space: nowrap; }
+.prose .fill-box { margin: 22px 0; padding: 18px; background: var(--card); border: 1px solid var(--ln); border-radius: 16px; box-shadow: var(--shadow); }
+.prose .fill-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.prose .fill-title { font-family: var(--serif); font-size: 21px; }
+.prose .fill-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.prose .fill-btns button { border: 1.5px solid var(--gold); border-radius: 999px; padding: 8px 18px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.prose .fill-copy { background: var(--gold); color: #fff; }
+.prose .fill-file { background: transparent; color: var(--gold); }
+.prose .fill-msg { font-size: 14px; color: var(--good); }
+.prose .fill-sheet { width: 100%; max-height: none; margin: 8px 0 10px; border: 1px solid var(--ln); border-radius: 10px; box-shadow: none; cursor: default; }
+.prose .fill-box p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.7; color: var(--mu); }
+.prose .fill-clear { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: var(--mu); text-decoration: underline; cursor: pointer; }
