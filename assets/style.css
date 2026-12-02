@@ -918,3 +918,45 @@ body.vip-lux { --bg: #FBF6EA; --vx-paper: #FFFDF7; --vx-ink: #33261A; --vx-mu: #
 .viewas select { width: auto; padding: 4px 8px; border-radius: 999px; font-size: 14px; }
 body:has(.sort-fab:not([hidden])) .viewas { bottom: 76px; }
 @media print { .viewas { display: none; } }
+
+/* Google 登入按鈕 */
+.gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px; border-radius: 10px; border: 1px solid #DADCE0; background: #fff; color: #1F1F1F; font: 700 16px var(--sans); cursor: pointer; }
+.gbtn:disabled { opacity: .6; }
+.gnote { text-align: center; margin: 8px 0 0; }
+.or { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; color: var(--mu); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--ln); }
+/* 登記稱呼 */
+.nick-dlg form { display: flex; flex-direction: column; gap: 10px; }
+.nick-dlg label { font-size: 16px; }
+.nick-dlg input { text-align: center; font-size: 18px; }
+.nick-dlg .msgbox, .nick-dlg .stamp { margin: 0; }
+.nick-later { border: 0; background: none; color: var(--mu); font: 14px var(--sans); text-decoration: underline; cursor: pointer; }
+/* VIP 歡迎動畫 */
+dialog.vipw { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 20px; border: 0; border-radius: 0; background: radial-gradient(circle at 50% 35%, #2A2118, #0B0908 75%); color: #F3E3C0; overflow: hidden; display: grid; place-items: center; animation: vipw-fade .4s ease both; }
+.vipw-card { position: relative; z-index: 2; width: min(320px, 100%); text-align: center; padding: 30px 22px 18px; border-radius: 20px; border: 1.5px solid #C9A45C; background: linear-gradient(160deg, #241C13, #0F0C09); box-shadow: 0 30px 70px -20px #000, inset 0 0 40px rgba(201,164,92,.12); }
+.vipw-card:focus { outline: none; }
+.vipw-k { font: 700 12px var(--sans); letter-spacing: .45em; color: #C9A45C; }
+.vipw-crown { font-size: 52px; line-height: 1.2; color: #E7C77F; text-shadow: 0 0 24px rgba(231,199,127,.55); }
+.vipw-card h2 { margin: 4px 0 6px; font: 700 26px/1.4 var(--serif); background: linear-gradient(100deg, #B8903F 20%, #FFF3CF 45%, #B8903F 70%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: vipw-shine 2.6s linear .6s infinite; }
+.vipw-name { margin: 0; font: 700 22px var(--serif); color: #FFF6E0; }
+.vipw-sub { margin: 4px 0 18px; font-size: 14px; color: #C9B691; }
+.vipw-go { display: block; padding: 11px; border-radius: 999px; background: linear-gradient(135deg, #E7C77F, #B8903F); color: #1A140C; font-weight: 700; text-decoration: none; }
+.vipw-x { margin-top: 10px; border: 0; background: none; color: #A8977A; font: 14px var(--sans); cursor: pointer; }
+.vipw-dust, .vipw-curtain { display: none; }
+.vipw-a .vipw-card { animation: vipw-flip 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.vipw-b .vipw-dust { display: block; position: absolute; inset: 0; pointer-events: none; }
+.vipw-dust i { position: absolute; top: -20px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(#FFF1C4, #C9A45C 70%); box-shadow: 0 0 8px #E7C77F; animation: vipw-fall var(--t) linear var(--d) infinite; opacity: 0; }
+.vipw-b .vipw-card { animation: vipw-rise 1s cubic-bezier(.2,.8,.2,1) .35s both; }
+.vipw-c .vipw-curtain { display: block; position: absolute; top: 0; bottom: 0; width: 51%; z-index: 3; pointer-events: none; background: repeating-linear-gradient(90deg, #4A141C 0 18px, #6E2230 30px, #4A141C 46px); box-shadow: 0 0 40px #000; }
+.vipw-curtain.l { left: 0; animation: vipw-left 1.5s cubic-bezier(.7,0,.2,1) .35s both; }
+.vipw-curtain.r { right: 0; animation: vipw-right 1.5s cubic-bezier(.7,0,.2,1) .35s both; }
+.vipw-c .vipw-card { animation: vipw-zoom 1.2s ease .7s both; }
+@keyframes vipw-fade { from { opacity: 0; } }
+@keyframes vipw-shine { from { background-position: 120% 0; } to { background-position: -130% 0; } }
+@keyframes vipw-flip { from { opacity: 0; transform: perspective(900px) rotateY(-110deg) scale(.7); } 60% { opacity: 1; } }
+@keyframes vipw-rise { from { opacity: 0; transform: translateY(46px) scale(.94); } }
+@keyframes vipw-fall { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 90% { opacity: .8; } 100% { opacity: 0; transform: translateY(105vh) rotate(200deg); } }
+@keyframes vipw-left { to { transform: translateX(-102%); } }
+@keyframes vipw-right { to { transform: translateX(102%); } }
+@keyframes vipw-zoom { from { opacity: 0; transform: scale(.82); } }
+@media (prefers-reduced-motion: reduce) { dialog.vipw, .vipw * { animation: none !important; } .vipw-curtain, .vipw-dust { display: none !important; } }

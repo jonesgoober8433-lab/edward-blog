@@ -1,5 +1,6 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261202182008";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261202183546";
+import { mountOnboard } from "./onboard.js?v=20261202183546";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +26,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202182008 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202183546 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -171,7 +172,7 @@ export function header(active = "") {
     if (u?.isAdmin) links.push(["admin.html", "後台", active === "badmin" ? "badmin" : "admin"]);
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");
     const account = !authReady ? ""
-      : u ? `<span class="who" title="${esc(u.email)}">${esc(u.name)}</span><button class="btn ghost sm" id="logout">登出</button>`
+      : u ? `<span class="who" title="${esc(u.email)}">${esc(u.nickname || u.name)}</span><button class="btn ghost sm" id="logout">登出</button>`
       : (MODE === "demo" && !LOCAL ? "" : `<a class="btn sm" href="login.html">登入</a>`);
     const book = CFG.bookingUrl ? `<a class="btn gold sm book-glow" href="${esc(CFG.bookingUrl)}">預約諮詢</a>` : "";
     el.querySelector("#hdrTools").innerHTML = book + themeBtn() + account;
@@ -189,7 +190,7 @@ export function header(active = "") {
     try { u ? localStorage.setItem("eb-signed", "1") : localStorage.removeItem("eb-signed"); } catch (e) { }
     draw(u, true);
   });
-  store.onRealAuth(drawViewBar);
+  store.onRealAuth(u => { drawViewBar(u); mountOnboard(store, u, viewAs()); });
 }
 
 // 左下角「檢視身分」下拉選單：只有真正的管理員看得到

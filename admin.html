@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202182008">
-<script src="config.js?v=20261202182008"></script>
-<script src="assets/vendor/marked.min.js?v=20261202182008"></script>
-<script src="assets/vendor/purify.min.js?v=20261202182008"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202183546">
+<script src="config.js?v=20261202183546"></script>
+<script src="assets/vendor/marked.min.js?v=20261202183546"></script>
+<script src="assets/vendor/purify.min.js?v=20261202183546"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -247,11 +247,11 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202182008";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202182008";
-import { tidyLines } from "./assets/tidy.js?v=20261202182008";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261202182008";
-import { initMedia } from "./assets/media.js?v=20261202182008";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202183546";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202183546";
+import { tidyLines } from "./assets/tidy.js?v=20261202183546";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261202183546";
+import { initMedia } from "./assets/media.js?v=20261202183546";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -603,7 +603,7 @@ function start() {
     const mem = await store.listMembers().catch(() => []);
     const pend = mem.filter(m => (m.status || "pending") === "pending"), ok = mem.filter(m => m.status === "approved"), reg = mem.filter(m => m.status === "rejected");
     $("mreqN").innerHTML = pend.length ? `<span class="dot-badge">${pend.length}</span>` : "";
-    const row = (m, acts) => `<div class="mreq"><b>${esc(m.name || "（沒填姓名）")}</b> ${m.emailVerified ? `<span class="badge" style="background:#2E7D5B;color:#fff">✅ Email 已驗證</span>` : `<span class="badge draft">⚠️ Email 未驗證</span>`}<br><span class="stamp">${esc(m.email || "")}・註冊 ${fmtTime(m.requestedAt || m.joinedAt)}</span>${acts}</div>`;
+    const row = (m, acts) => `<div class="mreq"><b>${esc(m.name || "（沒填姓名）")}</b>${m.nickname ? `（${esc(m.nickname)}）` : ""} ${m.emailVerified ? `<span class="badge" style="background:#2E7D5B;color:#fff">✅ Email 已驗證</span>` : `<span class="badge draft">⚠️ Email 未驗證</span>`}<br><span class="stamp">${esc(m.email || "")}・註冊 ${fmtTime(m.requestedAt || m.joinedAt)}</span>${acts}</div>`;
     $("members").innerHTML =
       (pend.length ? pend.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button><button class="btn ghost sm" data-no="${m.uid}">一般會員</button></div>`)).join("") : `<p class="stamp" style="margin:0">目前沒有新註冊的會員</p>`)
       + (ok.length ? `<details style="margin-top:6px"><summary class="stamp">VIP ${ok.length} 位</summary>${ok.map(m => row(m, `<div class="acts"><span class="stamp">開通於 ${fmtTime(m.decidedAt)}</span></div><div class="acts"><button class="btn ghost sm" data-reset="${esc(m.email || "")}" title="客戶忘記密碼時用：Firebase 會寄信讓客戶自己設新密碼">🔑 寄重設密碼信</button><button class="btn ghost sm" data-no="${m.uid}">取消 VIP</button></div>`)).join("")}</details>` : "")
