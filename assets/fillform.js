@@ -82,6 +82,13 @@ export function mountFillForm(art, postId, { site = "", heading = "健檢總表"
   let canvas;
   refresh = () => { canvas = drawSheet(collect(prose), { heading: "資產配置" + heading, site }); $(".fill-sheet").src = canvas.toDataURL("image/png"); };
   refresh();
+  // 網路字型是用到哪些字才下載：載好就重畫，總表的字才不會粗細不一
+  const fontsDone = () => { if (box.isConnected) later(); else document.fonts.removeEventListener("loadingdone", fontsDone); };
+  if (document.fonts) {
+    document.fonts.addEventListener("loadingdone", fontsDone);
+    const need = heading + site + prose.textContent;
+    Promise.all([600, 700].map(w => document.fonts.load(`${w} 24px "Noto Serif TC"`, need))).then(() => refresh(), () => { });
+  }
   prose.addEventListener("change", later);
   prose.addEventListener("click", e => { if (e.target.closest(".ck-reset")) later(); });
 
@@ -168,7 +175,7 @@ function drawSheet(sections, { heading, site }) {
   const C = { bg: "#FEFAF0", cell: "#FFFFFF", band: "#F3E7D3", ink: "#2E2118", mu: "#8A7A6B", line: "#4A4038", gold: "#A8602A" };
   const FONT = '"Noto Serif TC", "Songti TC", "Noto Sans TC", "PingFang TC", serif';
   const probe = document.createElement("canvas").getContext("2d");
-  const font = (size, bold) => `${bold ? 700 : 500} ${size}px ${FONT}`;
+  const font = (size, bold) => `${bold ? 700 : 600} ${size}px ${FONT}`;
   const wrap = (str, size, bold, width) => {
     probe.font = font(size, bold);
     const lines = [];

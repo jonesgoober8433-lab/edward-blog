@@ -1,5 +1,5 @@
 // 登入後的歡迎流程：登記稱呼 → 比對 Notion 客戶名單 → VIP 歡迎動畫（Edward 2026-12-02）
-// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261202200600 的 notionSync）；網站裡不放任何金鑰或客戶名單。
+// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261202201025 的 notionSync）；網站裡不放任何金鑰或客戶名單。
 const CFG = window.BLOG_CONFIG || {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -83,7 +83,7 @@ function askNickname(u) {
   });
 }
 
-// VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261202200600 的 vipWelcome 選一款）
+// VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261202201025 的 vipWelcome 選一款）
 export function vipWelcome(name, style = CFG.vipWelcome || "a", upgraded = false) {
   const d = document.createElement("dialog"); d.className = "vipw vipw-" + style;
   const dust = Array.from({ length: 36 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 30) / 10}s;--s:${4 + (i * 7) % 7}px;--t:${3 + (i * 11) % 20 / 10}s"></i>`).join("");
