@@ -29,8 +29,9 @@ function openDialog(store, u) {
   let picked = null, crop = null;
   $(".ava-close").onclick = close;
   d.addEventListener("close", () => d.remove());
-  $(".ava-pick").onclick = () => $("input").click();
-  $("input").onchange = async e => {
+  const fileBox = $('input[type="file"]'); // 要指定檔案欄位：裁切後多了縮放滑桿，也是 input
+  $(".ava-pick").onclick = () => fileBox.click();
+  fileBox.onchange = async e => {
     const file = e.target.files[0]; e.target.value = "";
     if (!file) return;
     say("");
