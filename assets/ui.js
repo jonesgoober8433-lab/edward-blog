@@ -1,5 +1,5 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE } from "./store.js?v=20261202150501";
+import { store, MODE } from "./store.js?v=20261202151707";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +25,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202150501 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202151707 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -251,6 +251,11 @@ export const TITLE_BREAKS = {
  "q4-2026-12-01-pub-mwlxdjd4": "遺產稅贈與稅：／年底前一定要知道的幾件事",
  "q4-2026-12-29-pub-mwlxdjr5": "我為什麼做財務教練：／買完之後，才是開始",
  "q4-draft-pub-medical6": "六大保障一次看懂：醫療險／怎麼買、怎麼比、避開哪些坑",
+ "vip-market-2026-12-mx5pu521": {
+  "t": "12 月投資市場月報：AI 股驚魂一個月，下一關是通膨與升息",
+  "pc": "12 月投資市場月報：／AI 股驚魂一個月，下一關是通膨與升息",
+  "mb": "12 月投資市場月報：／AI 股驚魂一個月，／下一關是通膨與升息"
+ },
  "q4-2026-12-09-vip-mwlxdjhj": "傳承三工具：／保險金、信託、贈與怎麼搭配",
  "q4-2026-12-22-pub-mwlxdjnq": "勞退自提6%：值不值得？／自選投資又怎麼看",
  "q4-2026-12-15-pub-mwlxdjjp": "儲蓄險報酬率怎麼算：／累積、平均、年化差很多",
