@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202150318">
-<script src="config.js?v=20261202150318"></script>
-<script src="assets/vendor/marked.min.js?v=20261202150318"></script>
-<script src="assets/vendor/purify.min.js?v=20261202150318"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202150501">
+<script src="config.js?v=20261202150501"></script>
+<script src="assets/vendor/marked.min.js?v=20261202150501"></script>
+<script src="assets/vendor/purify.min.js?v=20261202150501"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -144,6 +144,7 @@
           <button class="btn ghost sm" data-cmd="link">連結</button>
           <button class="btn ghost sm" id="vCards" type="button" title="插入左右滑動的卡片，把資訊放進每張卡片">輪播</button>
           <button class="btn ghost sm" id="vAddCard" type="button" title="在游標所在的輪播裡新增一張卡片">＋卡片</button>
+          <button class="btn ghost sm" id="vDelCard" type="button" title="刪除游標所在的那一張卡片">－卡片</button>
           <label class="btn gold sm" title="也可以直接 Command＋V 貼上，或從照片 App 拖進來">🖼 上傳圖片<input type="file" id="pickImg2" accept="image/*,video/*" multiple hidden></label>
           <button class="btn ghost sm" data-media-lib type="button">📚 照片庫</button>
           <button class="btn ghost sm" data-video type="button">🎬 YouTube</button>
@@ -246,11 +247,11 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202150318";
-import { header, footer, esc, fmtTime, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202150318";
-import { tidyLines } from "./assets/tidy.js?v=20261202150318";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261202150318";
-import { initMedia } from "./assets/media.js?v=20261202150318";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202150501";
+import { header, footer, esc, fmtTime, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202150501";
+import { tidyLines } from "./assets/tidy.js?v=20261202150501";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261202150501";
+import { initMedia } from "./assets/media.js?v=20261202150501";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -656,6 +657,20 @@ function start() {
   });
   document.querySelectorAll("[data-media-lib]").forEach(b => b.onclick = () => media.openLib());
   $("pickImg2").addEventListener("change", e => { media.upload(e.target.files); e.target.value = ""; });
+  $("vDelCard").onclick = () => {
+    restore();
+    const sel = getSelection(), an = sel && sel.anchorNode, el = an && (an.nodeType === 1 ? an : an.parentElement);
+    const sec = el && el.closest ? el.closest("#visual .cs") : null;
+    if (!sec) return toast("先用游標點進要刪除的那張卡片，再按「－卡片」", true);
+    const track = sec.parentElement, box = sec.closest(".cards");
+    if (track.children.length < 2) return toast("輪播至少要留一張卡片", true);
+    const name = (sec.querySelector(".cs-title")?.textContent || "").trim() || "這張";
+    if (!confirm(`刪除「${name}」這張卡片？`)) return;
+    const idx = [...track.children].indexOf(sec), prev = track.children[idx - 1] || track.children[idx + 1];
+    sec.remove(); dirty = true; syncAllCards($("visual"));
+    if (prev) prev.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    setTimeout(() => syncCards(box), 450);
+  };
   $("vAddCard").onclick = () => {
     restore();
     const sel = getSelection(), an = sel && sel.anchorNode, el = an && (an.nodeType === 1 ? an : an.parentElement);
