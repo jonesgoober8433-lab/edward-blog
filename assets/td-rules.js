@@ -11,6 +11,11 @@ export function addSpecialRules(td) {
     filter: n => n.nodeName === "DIV" && n.classList.contains("hang"),
     replacement: (c, n) => `\n${n.querySelector(".hk")?.textContent || ""}${td.turndown(n.querySelector(".hv")?.innerHTML || "").trim()}\n`
   });
+  td.addRule("kv", {
+    filter: n => n.nodeName === "DIV" && n.classList.contains("kv"),
+    replacement: (c, n) => `\n${n.querySelector(".kv-k")?.textContent.trim() || ""}｜${n.querySelector(".kv-v")?.classList.contains("mu") ? "~" : ""}${td.turndown(n.querySelector(".kv-v")?.innerHTML || "").trim()}\n`
+  });
+  td.addRule("knote", { filter: n => n.nodeName === "DIV" && n.classList.contains("knote"), replacement: (c, n) => `\n※ ${td.turndown(n.innerHTML).trim()}\n` });
   td.addRule("hline", { filter: n => n.nodeName === "DIV" && n.classList.contains("hline"), replacement: c => `\n${c.trim()}\n` });
   // :::cards ／ === 標題 ／ :::：每張卡片的內文再轉一次
   td.addRule("cards", {
