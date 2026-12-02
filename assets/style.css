@@ -821,6 +821,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 .prose .cs-title { font: 700 19px/1.4 var(--serif); color: var(--ink); padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--ln); }
 .prose .cs-body > :first-child { margin-top: 0; }
 .prose .cs-body > :last-child { margin-bottom: 0; }
+/* 標準凸排：標籤固定在左欄，換行的字對齊在標籤右邊 */
+.prose .cs-body .hang { display: grid; grid-template-columns: var(--lw, 6em) minmax(0, 1fr); column-gap: .3em; margin: .3em 0; }
+.prose .cs-body .hang .hk { color: var(--ink); }
+.prose .cs-body .hline { margin: .3em 0; }
 .prose .cards-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .prose .cards-count { font: 700 14px/1 var(--serif); color: var(--ink); }
 .prose .cards-hint { font-size: 13px; color: var(--mu); flex: 1; }
