@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202201025">
-<script src="config.js?v=20261202201025"></script>
-<script src="assets/vendor/marked.min.js?v=20261202201025"></script>
-<script src="assets/vendor/purify.min.js?v=20261202201025"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202211326">
+<script src="config.js?v=20261202211326"></script>
+<script src="assets/vendor/marked.min.js?v=20261202211326"></script>
+<script src="assets/vendor/purify.min.js?v=20261202211326"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -22,7 +22,9 @@
 <template id="tplAdmin">
   <div class="admin">
     <aside class="side panel">
-      <div class="side-head"><h2 style="margin:0">文章排序</h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
+      <div class="fold" data-fold="list">
+      <div class="side-head"><h2 style="margin:0"><button type="button" class="fold-btn" aria-expanded="true">文章排序</button></h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
+      <div class="fold-body">
       <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）<br>「置頂」永遠排最前面</p>
       <input id="filter" type="search" placeholder="找文章…" style="margin-bottom:8px">
       <div class="stf" id="stf" role="group" aria-label="依狀態篩選">
@@ -32,13 +34,21 @@
         <button type="button" data-st="published">✅ 已發布 <i></i></button>
       </div>
       <ul class="plist" id="plist"></ul>
-      <div style="border-top:1px solid var(--ln);margin-top:12px;padding-top:10px">
-        <h2 style="font-size:16px;margin:0 0 6px">網站配色（一鍵切換）</h2>
+      </div>
+      </div>
+      <div class="fold fold-sec" data-fold="palette">
+        <h2><button type="button" class="fold-btn" aria-expanded="true">網站配色（一鍵切換）</button></h2>
+        <div class="fold-body">
         <div id="palettes" class="palettes"></div>
         <p class="stamp" style="margin:6px 0 0">按下去全網站立刻換色，訪客重新整理就會看到。<a href="themes.html" target="_blank">並排比較</a></p>
-        <h2 style="font-size:16px;margin:12px 0 6px">深色風格（讀者手機是深色時）</h2>
+        </div>
+      </div>
+      <div class="fold fold-sec" data-fold="dark">
+        <h2><button type="button" class="fold-btn" aria-expanded="true">深色風格（讀者手機是深色時）</button></h2>
+        <div class="fold-body">
         <div id="darks" class="palettes"></div>
         <p class="stamp" style="margin:6px 0 0"><a href="darkthemes.html" target="_blank">深色並排比較</a></p>
+        </div>
       </div>
       <div id="redateBox" hidden style="border-top:1px solid var(--ln);margin-top:12px;padding-top:10px">
         <h2 style="font-size:16px;margin:0 0 4px">📅 文章日期重排（9 月初到現在）</h2>
@@ -61,9 +71,10 @@
         <p class="stamp" style="margin:0 0 6px" id="importInfo"></p>
         <button class="btn gold sm" id="importBtn">匯入 Notion 文章</button>
       </div>
-      <div style="border-top:1px solid var(--ln);margin-top:12px;padding-top:10px">
-        <h2 style="font-size:16px;margin:0 0 6px">👥 會員與 VIP<span id="mreqN"></span></h2>
-        <div id="members"></div>
+      <div class="fold fold-sec" data-fold="members">
+        <div class="mem-head"><h2><button type="button" class="fold-btn" aria-expanded="true">👥 會員與 VIP<span id="mreqN"></span></button></h2>
+          <input id="memQ" type="search" placeholder="搜尋會員" title="可輸入 mail、名字或綽號" aria-label="搜尋會員" autocomplete="off"></div>
+        <div class="fold-body"><div id="members"></div></div>
       </div>
     </aside>
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" title="左右拖曳調整寬度（點兩下恢復預設）"></div>
@@ -247,11 +258,11 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202201025";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202201025";
-import { tidyLines } from "./assets/tidy.js?v=20261202201025";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261202201025";
-import { initMedia } from "./assets/media.js?v=20261202201025";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202211326";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202211326";
+import { tidyLines } from "./assets/tidy.js?v=20261202211326";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261202211326";
+import { initMedia } from "./assets/media.js?v=20261202211326";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -599,16 +610,32 @@ function start() {
   }
 
   // ---------- 會員：設為 VIP／維持一般會員（status：pending 新註冊、approved VIP、rejected 一般） ----------
+  let members = [], memOpen = { ok: false, reg: false }, regFilter = "all";
   async function drawMembers() {
-    const mem = await store.listMembers().catch(() => []);
-    const pend = mem.filter(m => (m.status || "pending") === "pending"), ok = mem.filter(m => m.status === "approved"), reg = mem.filter(m => m.status === "rejected");
+    members = await store.listMembers().catch(() => []);
+    renderMembers();
+  }
+  // 畫面只看 members／搜尋字／下拉選單，打字時不重新抓資料
+  function renderMembers() {
+    const q = $("memQ").value.trim().toLowerCase();
+    const hit = m => !q || [m.email, m.name, m.nickname].some(s => String(s || "").toLowerCase().includes(q));
+    const by = st => members.filter(m => (m.status || "pending") === st);
+    const pend = by("pending"), ok = by("approved"), reg = by("rejected");
+    const pendS = pend.filter(hit), okS = ok.filter(hit), regQ = reg.filter(hit);
+    const regS = regQ.filter(m => regFilter === "all" || !!m.emailVerified === (regFilter === "yes"));
     $("mreqN").innerHTML = pend.length ? `<span class="dot-badge">${pend.length}</span>` : "";
     const row = (m, acts) => `<div class="mreq"><b>${esc(m.name || "（沒填姓名）")}</b>${m.nickname ? `（${esc(m.nickname)}）` : ""} ${m.emailVerified ? `<span class="badge" style="background:#2E7D5B;color:#fff">✅ Email 已驗證</span>` : `<span class="badge draft">⚠️ Email 未驗證</span>`}<br><span class="stamp">${esc(m.email || "")}・註冊 ${fmtTime(m.requestedAt || m.joinedAt)}</span>${acts}</div>`;
-    $("members").innerHTML =
-      (pend.length ? pend.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button><button class="btn ghost sm" data-no="${m.uid}">一般會員</button></div>`)).join("") : `<p class="stamp" style="margin:0">目前沒有新註冊的會員</p>`)
-      + (ok.length ? `<details style="margin-top:6px"><summary class="stamp">VIP ${ok.length} 位</summary>${ok.map(m => row(m, `<div class="acts"><span class="stamp">開通於 ${fmtTime(m.decidedAt)}</span></div><div class="acts"><button class="btn ghost sm" data-reset="${esc(m.email || "")}" title="客戶忘記密碼時用：Firebase 會寄信讓客戶自己設新密碼">🔑 寄重設密碼信</button><button class="btn ghost sm" data-no="${m.uid}">取消 VIP</button></div>`)).join("")}</details>` : "")
-      + (reg.length ? `<details style="margin-top:6px"><summary class="stamp">一般會員 ${reg.length} 位</summary>${reg.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button></div>`)).join("")}</details>` : "");
+    const group = (g, name, all, found, body) => `<details data-g="${g}" style="margin-top:6px" ${(q ? found : memOpen[g]) ? "open" : ""}><summary class="stamp">${name} ${q ? `找到 ${found}／` : ""}${all} 位</summary>${body}</details>`;
+    const regPick = `<label class="mem-filter">顯示 <select id="regFilter">${[["all", "全部", regQ.length], ["yes", "✅ 已驗證 Email", regQ.filter(m => m.emailVerified).length], ["no", "⚠️ 未驗證 Email", regQ.filter(m => !m.emailVerified).length]].map(([v, t, n]) => `<option value="${v}" ${v === regFilter ? "selected" : ""}>${t}（${n}）</option>`).join("")}</select></label>`;
+    $("members").innerHTML = q && !(pendS.length + okS.length + regQ.length)
+      ? `<p class="stamp" style="margin:0">找不到符合「${esc($("memQ").value.trim())}」的會員</p>`
+      : (pendS.length ? pendS.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button><button class="btn ghost sm" data-no="${m.uid}">一般會員</button></div>`)).join("") : q ? "" : `<p class="stamp" style="margin:0">目前沒有新註冊的會員</p>`)
+      + (ok.length ? group("ok", "VIP", ok.length, okS.length, okS.map(m => row(m, `<div class="acts"><span class="stamp">開通於 ${fmtTime(m.decidedAt)}</span></div><div class="acts"><button class="btn ghost sm" data-reset="${esc(m.email || "")}" title="客戶忘記密碼時用：Firebase 會寄信讓客戶自己設新密碼">🔑 寄重設密碼信</button><button class="btn ghost sm" data-no="${m.uid}">取消 VIP</button></div>`)).join("")) : "")
+      + (reg.length ? group("reg", "一般會員", reg.length, regQ.length, regPick + (regS.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button></div>`)).join("") || `<p class="stamp" style="margin:6px 0 0">沒有符合的會員</p>`)) : "");
   }
+  $("memQ").addEventListener("input", () => { if ($("memQ").value) setFold($("memQ").closest(".fold"), false); renderMembers(); });
+  $("members").addEventListener("change", e => { if (e.target.id !== "regFilter") return; regFilter = e.target.value; memOpen.reg = true; renderMembers(); });
+  $("members").addEventListener("toggle", e => { const g = e.target.dataset?.g; if (g && !$("memQ").value.trim()) memOpen[g] = e.target.open; }, true);
   $("members").addEventListener("click", async e => {
     const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]"), rs = e.target.closest("[data-reset]");
     if (rs) {
@@ -621,6 +648,17 @@ function start() {
     if (ok) { const m = (await store.listMembers()).find(x => x.uid === ok.dataset.ok); if (m && !m.emailVerified && !confirm(`${m.name} 的 Email 還沒驗證（可能是假的或打錯）。\n確定還是要設為 VIP 嗎？`)) return; }
     try { await store.decideMember((ok || no).dataset[ok ? "ok" : "no"], ok ? "approved" : "rejected"); toast(ok ? "已設為 VIP ✓ 對方重新整理就能看" : "已設為一般會員"); drawMembers(); }
     catch (err) { toast("失敗：" + err.message, true); }
+  });
+
+  // ---------- 左欄折疊：點標題收合／展開，記在這台電腦 ----------
+  function setFold(box, shut) {
+    box.classList.toggle("shut", shut); box.querySelector(".fold-btn").setAttribute("aria-expanded", String(!shut));
+    try { const o = JSON.parse(localStorage.getItem("eb-side-folds")) || {}; o[box.dataset.fold] = shut ? 1 : 0; localStorage.setItem("eb-side-folds", JSON.stringify(o)); } catch (e) { }
+  }
+  document.querySelectorAll(".side .fold").forEach(box => {
+    let o = {}; try { o = JSON.parse(localStorage.getItem("eb-side-folds")) || {}; } catch (e) { }
+    if (o[box.dataset.fold]) setFold(box, true);
+    box.querySelector(".fold-btn").addEventListener("click", () => setFold(box, !box.classList.contains("shut")));
   });
 
   // ---------- 網站配色 ----------
