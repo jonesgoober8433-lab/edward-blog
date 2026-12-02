@@ -1,12 +1,13 @@
 // 登入後的歡迎流程：登記稱呼 → 比對 Notion 客戶名單 → VIP 歡迎動畫（Edward 2026-12-02）
-// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261202191241 的 notionSync）；網站裡不放任何金鑰或客戶名單。
+// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261202192750 的 notionSync）；網站裡不放任何金鑰或客戶名單。
 const CFG = window.BLOG_CONFIG || {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
-let busy = false;
+let busy = false, latest = null, watching = false;
 
 export async function mountOnboard(store, u, preview = "") {
+  latest = u;
   if (/\/(login|preview)(\.html)?$/.test(location.pathname)) return;
   // 管理員用身分預覽切到「VIP 客戶」時，播一次歡迎動畫給他看
   if (u?.isAdmin) {
@@ -30,6 +31,8 @@ export async function mountOnboard(store, u, preview = "") {
     }
     if (nick || u.emailVerified) r = await syncNotion(store, u, nick || u.nickname || "", !!nick);
     if (nick || (r && r.ok && r.verified && r.vip !== u.approved)) u = await store.refreshUser() || u;
+    latest = u;
+    if (!u.approved && u.emailVerified) watch(store);
     if (!u.approved) { set(roleKey, "member"); set(doneKey, ""); return; } // 之後再升級會重新恭喜一次
     set(roleKey, "vip");
     if (!get(doneKey)) { set(doneKey, "1"); vipWelcome(u.nickname || u.name, undefined, before === "member" || !!(r && r.upgraded)); }
@@ -37,11 +40,21 @@ export async function mountOnboard(store, u, preview = "") {
   finally { busy = false; }
 }
 
-// 每次打開網站都跟 Notion 對一次（Edward 在 Notion 改「Blog 身份」就生效）；一般會員隔 1 分鐘、VIP 隔 10 分鐘才再問
+// 一般會員開著網頁時也持續檢查（切回分頁馬上查、停留時每 30 秒查一次，最多 5 分鐘），Edward 升級後不用重新整理
+function watch(store) {
+  if (watching || !CFG.notionSync) return;
+  watching = true;
+  let left = 10;
+  const check = () => { if (document.visibilityState === "visible" && latest && !latest.approved && !latest.isAdmin) mountOnboard(store, latest); };
+  const timer = setInterval(() => { if (document.visibilityState !== "visible") return; if (left-- <= 0) clearInterval(timer); else check(); }, 30000);
+  document.addEventListener("visibilitychange", check);
+}
+
+// 每次打開網站都跟 Notion 對一次（Edward 在 Notion 改「Blog 身份」就生效）；一般會員隔 20 秒、VIP 隔 10 分鐘才再問
 async function syncNotion(store, u, nickname, force) {
   if (!CFG.notionSync) return null;
   const key = "eb-sync:" + u.uid;
-  if (!force && Date.now() - Number(get(key) || 0) < (u.approved ? 6e5 : 6e4)) return null;
+  if (!force && Date.now() - Number(get(key) || 0) < (u.approved ? 6e5 : 2e4)) return null;
   const idToken = await store.getIdToken();
   if (!idToken) return null;
   // 用純文字送出，瀏覽器才不會先發 Apps Script 收不了的預檢請求
@@ -70,7 +83,7 @@ function askNickname(u) {
   });
 }
 
-// VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261202191241 的 vipWelcome 選一款）
+// VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261202192750 的 vipWelcome 選一款）
 export function vipWelcome(name, style = CFG.vipWelcome || "a", upgraded = false) {
   const d = document.createElement("dialog"); d.className = "vipw vipw-" + style;
   const dust = Array.from({ length: 36 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 30) / 10}s;--s:${4 + (i * 7) % 7}px;--t:${3 + (i * 11) % 20 / 10}s"></i>`).join("");

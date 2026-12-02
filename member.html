@@ -9,14 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202191241">
-<script src="config.js?v=20261202191241"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202192750">
+<script src="config.js?v=20261202192750"></script>
 </head>
 <body>
 <main><div class="wrap narrow" style="padding:32px 16px 48px" id="box"><div class="empty">載入中…</div></div></main>
 <script type="module">
-import { store } from "./assets/store.js?v=20261202191241";
-import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261202191241";
+import { store } from "./assets/store.js?v=20261202192750";
+import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261202192750";
 const CFG = window.BLOG_CONFIG;
 header("member"); footer();
 const box = document.getElementById("box");
@@ -40,7 +40,7 @@ store.onAuth(async u => {
          <p>${esc(u.nickname || u.name)} 您好，<br>完整早報和一般文章都可以看。</p>
          <p>VIP 文章是 Edward 客戶的專屬內容。<br>是客戶的話，跟 Edward 說一聲就幫你開通。</p>
          ${u.emailVerified ? `<p class="stamp">✅ Email 已驗證</p>` : `<p class="msgbox" style="text-align:left">📧 開通前請先驗證 Email：到 <b>${esc(u.email)}</b> 點驗證連結（也看看垃圾信件匣）。<br><button class="btn ghost sm" id="resend" style="margin-top:6px">重寄驗證信</button></p>`}
-         <p class="stamp">開通後重新整理這一頁，就能看到 VIP 文章。</p>
+         <p class="stamp">開通後這一頁會自動更新。</p>
          <a class="btn" href="brief.html">看今天的早報</a></div>`;
     document.getElementById("resend")?.addEventListener("click", async e => { e.target.disabled = true; try { await store.resendVerification(); e.target.textContent = "已重寄 ✓"; } catch (err) { e.target.textContent = "太頻繁了，請稍後再試"; } });
     return;
