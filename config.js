@@ -30,7 +30,7 @@ window.BLOG_CONFIG = {
   // 比對 Notion 客戶名單的 Apps Script 網址（部署後貼上）；留空＝只記稱呼、不比對
   notionSync: "",
   // VIP 歡迎動畫款式："a" 燙金卡翻面、"b" 金粉飄落、"c" 絲絨幕簾
-  vipWelcome: "a",
+  vipWelcome: "b",
   // 有人申請會員時，送一份到 Edward 的 Google 表單（表單會寄 Email 通知他）。action 留空＝不通知
   memberNotifyForm: {
     action: "https://docs.google.com/forms/d/e/1FAIpQLScWWbukJRev4C688hqL0YU96qo9Hwg1YDoumC06eF05tdZeFA/formResponse",
