@@ -173,7 +173,10 @@ label { display: block; font-size: 13px; font-weight: 600; color: var(--mu); mar
 .plist li.drag-over { border-top: 3px solid var(--gold); }
 .plist .grip { cursor: grab; color: var(--mu); user-select: none; font-size: 18px; line-height: 1; }
 .plist .t { flex: 1; min-width: 0; }
-.plist .t b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plist .t b { display: block; font-size: 14px; font-weight: 600; line-height: 1.55; margin-bottom: 3px; overflow-wrap: anywhere; }   /* 標題完整顯示，不用 ⋯ 截掉 */
+.plist .t b .tl, .plist .t b .tv { display: block; text-wrap: balance; }
+.plist .t b .tv-mb { display: none; }
+@media (max-width: 600px) { .plist .t b .tv-pc { display: none; } .plist .t b .tv-mb { display: block; } }
 .plist .t small { color: var(--mu); font-size: 12px; }
 .plist .mv { display: flex; flex-direction: column; }
 .plist .mv button { background: none; border: 0; color: var(--mu); cursor: pointer; font-size: 11px; padding: 0 4px; line-height: 1.3; }

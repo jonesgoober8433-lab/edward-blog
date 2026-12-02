@@ -23,7 +23,7 @@
   <div class="admin">
     <aside class="side panel">
       <div class="side-head"><h2 style="margin:0">文章排序</h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
-      <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）。「置頂」永遠排最前面。</p>
+      <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）<br>「置頂」永遠排最前面</p>
       <input id="filter" type="search" placeholder="找文章…" style="margin-bottom:8px">
       <div class="stf" id="stf" role="group" aria-label="依狀態篩選">
         <button type="button" data-st="all" class="on">全部 <i></i></button>
@@ -248,7 +248,7 @@
 
 <script type="module">
 import { store, MODE, newId, isLive } from "./assets/store.js?v=20261202151707";
-import { header, footer, esc, fmtTime, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202151707";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261202151707";
 import { tidyLines } from "./assets/tidy.js?v=20261202151707";
 import { addSpecialRules } from "./assets/td-rules.js?v=20261202151707";
 import { initMedia } from "./assets/media.js?v=20261202151707";
@@ -281,6 +281,17 @@ function start() {
     drawMembers();
   }
 
+  // 清單標題完整顯示、照語意分行：有指定斷法（TITLE_BREAKS）就用；沒有就在「：」分主副標，副標太長再依「，」「？」分
+  function listTitle(p) {
+    const mark = p.pinned ? "📌 " : "", t = p.title || "（未命名）", h = cardTitle(p);
+    if (h.includes('class="tl"')) return h.replace(/(^|<span class="tv tv-(?:pc|mb)">)<span class="tl">/g, `$1<span class="tl">${mark}`);
+    const i = t.indexOf("：");
+    if (i < 0) return mark + esc(t);
+    const head = t.slice(0, i + 1), rest = t.slice(i + 1);
+    const parts = rest.length > 17 ? rest.split(/(?<=[，？])/).filter(Boolean) : [rest];
+    return [mark + head, ...parts].map((s, n, a) => `<span class="tl">${esc(n < a.length - 1 ? s.replace(/，$/, "") : s)}</span>`).join("");
+  }
+
   function drawList() {
     const v = $("filter").value.trim().toLowerCase();
     const stSel = document.querySelector("#stf .on")?.dataset.st || "all";
@@ -289,7 +300,7 @@ function start() {
     $("plist").innerHTML = posts.filter(p => (stSel === "all" || stateOf(p) === stSel) && (!v || (p.title + (p.tags || []).join(" ")).toLowerCase().includes(v))).map(p => `
       <li draggable="true" data-id="${esc(p.id)}" class="${cur?.id === p.id ? "sel" : ""}">
         <span class="grip" title="拖曳排序">⠿</span>
-        <div class="t"><b>${p.pinned ? "📌 " : ""}${esc(p.title || "（未命名）")}</b>
+        <div class="t"><b>${listTitle(p)}</b>
           <small>${STATE_LABEL(p)}${p.visibility === "members" ? "・會員" : ""}・更新 ${fmtTime(p.updatedAt)}</small></div>
         <span class="mv"><button data-mv="-1" title="往上">▲</button><button data-mv="1" title="往下">▼</button></span>
       </li>`).join("") || `<li class="stamp" style="cursor:default">還沒有文章</li>`;
