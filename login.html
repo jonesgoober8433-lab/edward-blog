@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202181644">
-<script src="config.js?v=20261202181644"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202182008">
+<script src="config.js?v=20261202182008"></script>
 </head>
 <body>
 <main><div class="wrap">
@@ -34,8 +34,8 @@
   </div>
 </div></main>
 <script type="module">
-import { store, MODE } from "./assets/store.js?v=20261202181644";
-import { header, footer, esc } from "./assets/ui.js?v=20261202181644";
+import { store, MODE, viewAs } from "./assets/store.js?v=20261202182008";
+import { header, footer, esc } from "./assets/ui.js?v=20261202182008";
 header(""); footer();
 let mode = "in";
 const $ = id => document.getElementById(id);
@@ -100,7 +100,9 @@ document.querySelector(".tabs").addEventListener("click", e => {
 // 要等上面的分頁按鈕接好，網址帶 ?apply=1 才切得到註冊分頁
 if (new URLSearchParams(location.search).get("apply")) document.querySelector('.tabs [data-t="up"]').click();
 $("f").addEventListener("submit", async e => {
-  e.preventDefault(); $("go").disabled = true; $("msg").className = "msg"; $("msg").textContent = "處理中…";
+  e.preventDefault();
+  if (viewAs() && store.current()?.isAdmin) { $("msg").className = "msg bad"; $("msg").textContent = "身分預覽中，不會真的註冊或登入。左下角切回管理員。"; return; }
+  $("go").disabled = true; $("msg").className = "msg"; $("msg").textContent = "處理中…";
   try {
     if (mode === "up") {
       if ($("name").value.trim().length < 2) throw new Error("請填寫全名");

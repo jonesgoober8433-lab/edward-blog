@@ -5,7 +5,7 @@
 // 正式模式另外把「公開已上線清單」寫進 eb-public-posts-v1（見 postcache.js）。
 // 草稿、排程、文章內文不會進那個快取，避免共用裝置把管理員畫面漏給下一個人。
 
-import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261202181644";
+import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261202182008";
 
 const CFG = window.BLOG_CONFIG || {};
 export const MODE = CFG.firebase ? "firebase" : "demo";
@@ -346,6 +346,37 @@ function firebaseFacade() {
   return api;
 }
 export const store = MODE === "firebase" ? firebaseFacade() : demoStore();
+// ------------------------------------------------------------------
+// 身分預覽（只給管理員）：換成 VIP／一般會員／訪客看讀者畫面。
+// 只換畫面，實際登入的帳號和資料庫權限都不變；只記在這個分頁，關掉就恢復。
+// ------------------------------------------------------------------
+const VIEW_KEY = "eb-view-as";
+export const VIEWS = [["", "管理員（原本）"], ["vip", "VIP 客戶"], ["member", "一般會員"], ["guest", "訪客（沒登入）"]];
+// 後台類頁面永遠用真的身分，才不會把自己鎖在外面
+export const isBackstage = typeof location !== "undefined" && /\/(admin|brief-admin|notify|preview)(\.html)?$/.test(location.pathname);
+export function viewAs() {
+  if (isBackstage) return "";
+  try { const v = sessionStorage.getItem(VIEW_KEY) || ""; return VIEWS.some(([k]) => k === v) ? v : ""; } catch (e) { return ""; }
+}
+export function setViewAs(v) { try { v ? sessionStorage.setItem(VIEW_KEY, v) : sessionStorage.removeItem(VIEW_KEY); } catch (e) { } }
+function asViewer(u) {
+  const v = viewAs();
+  if (!v || !u?.isAdmin) return u;
+  if (v === "guest") return null;
+  const vip = v === "vip";
+  return { ...u, name: "王小明", email: "client@example.com", isAdmin: false, approved: vip, status: vip ? "approved" : "pending", emailVerified: vip };
+}
+const _onAuth = store.onAuth.bind(store);
+store.onRealAuth = _onAuth;                       // 右下身分選單用：要知道真正登入的是誰
+store.onAuth = fn => _onAuth(u => fn(asViewer(u)));
+const _getPost = store.getPost.bind(store);
+store.getPost = async id => {
+  const p = await _getPost(id), v = viewAs();
+  if (!p || !v || !store.current()?.isAdmin) return p;
+  if (!isLive(p)) return null;
+  return p.visibility === "members" && v !== "vip" ? { ...p, body: null, locked: true } : p;
+};
+
 // 內建模板（從 Edward 既有文章歸納，放在 templates/builtin.json，不能刪）
 const _listT = store.listTemplates.bind(store);
 store.listTemplates = async () => {

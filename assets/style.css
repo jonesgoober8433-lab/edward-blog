@@ -911,3 +911,10 @@ body.vip-lux { --bg: #FBF6EA; --vx-paper: #FFFDF7; --vx-ink: #33261A; --vx-mu: #
 .bf-join p { margin: 0 0 14px; color: var(--mu); }
 .bf-join .btn { display: inline-block; min-width: 200px; }
 .bf-join .bf-join-in { margin: 12px 0 0; font-size: 14px; }
+
+/* 管理員的身分預覽選單（左下角） */
+.viewas { position: fixed; left: 12px; bottom: 18px; z-index: 90; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--card); color: var(--ink); border: 1px solid var(--ln); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.viewas.on { background: var(--navy); color: var(--card); border: 2px solid var(--gold); }
+.viewas select { width: auto; padding: 4px 8px; border-radius: 999px; font-size: 14px; }
+body:has(.sort-fab:not([hidden])) .viewas { bottom: 76px; }
+@media print { .viewas { display: none; } }

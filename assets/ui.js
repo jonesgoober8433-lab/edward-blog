@@ -1,5 +1,5 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE } from "./store.js?v=20261202181644";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261202182008";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +25,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202181644 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202182008 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -176,7 +176,11 @@ export function header(active = "") {
     const book = CFG.bookingUrl ? `<a class="btn gold sm book-glow" href="${esc(CFG.bookingUrl)}">預約諮詢</a>` : "";
     el.querySelector("#hdrTools").innerHTML = book + themeBtn() + account;
     el.querySelector("#themeBtn").onclick = toggleTheme;
-    el.querySelector("#logout")?.addEventListener("click", async () => { await store.signOut(); location.href = "index.html"; });
+    el.querySelector("#logout")?.addEventListener("click", async () => {
+      // 預覽中按登出只結束預覽，不會真的把管理員登出
+      if (viewAs()) { switchView(""); return; }
+      await store.signOut(); location.href = "index.html";
+    });
   };
   draw(null, false);
   if (!window.__ebThemeSync) { window.__ebThemeSync = 1; addEventListener("eb-theme", () => { const b = document.getElementById("themeBtn"); if (b) { b.outerHTML = themeBtn(); document.getElementById("themeBtn").onclick = toggleTheme; } }); }
@@ -185,6 +189,25 @@ export function header(active = "") {
     try { u ? localStorage.setItem("eb-signed", "1") : localStorage.removeItem("eb-signed"); } catch (e) { }
     draw(u, true);
   });
+  store.onRealAuth(drawViewBar);
+}
+
+// 左下角「檢視身分」下拉選單：只有真正的管理員看得到
+function switchView(v) {
+  setViewAs(v);
+  try { v === "guest" ? localStorage.removeItem("eb-signed") : localStorage.setItem("eb-signed", "1"); } catch (e) { }
+  if (isBackstage) { if (v) location.href = "brief.html"; return; }
+  location.reload();
+}
+function drawViewBar(u) {
+  if (/\/preview(\.html)?$/.test(location.pathname)) return;   // 後台的裝置預覽框裡不放
+  let bar = document.getElementById("viewas");
+  if (!u?.isAdmin) { bar?.remove(); setViewAs(""); return; }
+  if (!bar) { bar = document.createElement("label"); bar.id = "viewas"; document.body.append(bar); }
+  const v = viewAs();
+  bar.className = "viewas" + (v ? " on" : "");
+  bar.innerHTML = `<span>${v ? "👁 預覽中" : "👁 檢視身分"}</span><select aria-label="用哪一種身分看網站">${VIEWS.map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  bar.querySelector("select").onchange = e => switchView(e.target.value);
 }
 
 // 黑暗／日光模式切換鈕（右上角）
