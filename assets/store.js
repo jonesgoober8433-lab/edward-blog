@@ -5,7 +5,7 @@
 // 正式模式另外把「公開已上線清單」寫進 eb-public-posts-v1（見 postcache.js）。
 // 草稿、排程、文章內文不會進那個快取，避免共用裝置把管理員畫面漏給下一個人。
 
-import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261202192750";
+import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261202193856";
 
 const CFG = window.BLOG_CONFIG || {};
 export const MODE = CFG.firebase ? "firebase" : "demo";
@@ -43,7 +43,7 @@ function demoStore() {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("edward-blog:" + s));
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved" } : null; };
+  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { avatar: u.avatar || "", nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved" } : null; };
   const emit = () => listeners.forEach(fn => fn(me()));
 
   return {
@@ -71,6 +71,7 @@ function demoStore() {
     async signInGoogle() { throw new Error("示範模式沒有 Google 登入"); },
     async setNickname(nickname) { const u = db.users.find(u => u.uid === db.session); if (u) { u.nickname = nickname; save(); } },
     async getIdToken() { return ""; },
+    async setAvatar(avatar) { const u = db.users.find(u => u.uid === db.session); if (u) { u.avatar = avatar; save(); } },
     async refreshUser() { emit(); return me(); },
     async listPosts({ all = false } = {}) {
       const u = me();
@@ -170,11 +171,11 @@ async function firebaseStore() {
       if (u.emailVerified) { try { await fs.updateDoc(fs.doc(db, "members", u.uid), { emailVerified: true }); m.emailVerified = true; } catch (e) { } }
     }
     const status = isAdmin ? "approved" : (m?.status || "pending");
-    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified };
+    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", avatar: String(m?.avatar || "").startsWith("data:image/jpeg;base64,") ? m.avatar : "", avatarAt: m?.avatarAt || 0, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified };
   }
   // 登入狀態確定後只通知一次。以前 ready() 跟 forEach 各叫一次，文章頁會把同一篇抓兩遍。
   let authGen = 0, authSettled = false, lastAuthKey;
-  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || ""].join("|") : "";
+  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || "", u.avatarAt || 0].join("|") : "";
   function emitAuth() {
     const key = authKey(user);
     if (authSettled && key === lastAuthKey) return;
@@ -242,6 +243,10 @@ async function firebaseStore() {
       } catch (e) { throw err(e); }
     },
     async getIdToken() { return auth.currentUser ? auth.currentUser.getIdToken(true) : ""; },
+    async setAvatar(avatar) {
+      const raw = auth.currentUser; if (!raw) return;
+      try { await fs.updateDoc(fs.doc(db, "members", raw.uid), { avatar, avatarAt: Date.now() }); } catch (e) { throw err(e); }
+    },
     async refreshUser() { user = await toUser(auth.currentUser); emitAuth(); return user; },
     async resetPassword(email) { try { await authM.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw err(e); } },
     async resendVerification() { if (auth.currentUser) await authM.sendEmailVerification(auth.currentUser); },
@@ -332,7 +337,7 @@ async function fbReady() {
   return _fbReal;
 }
 if (MODE === "firebase" && !deferFirebase) bootFirebase();
-const FB_METHODS = ["signInGoogle", "setNickname", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
+const FB_METHODS = ["signInGoogle", "setNickname", "setAvatar", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
 function firebaseFacade() {
   const queued = [];
   const call = name => async (...args) => (await fbReady())[name](...args);

@@ -9,14 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202192750">
-<script src="config.js?v=20261202192750"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202193856">
+<script src="config.js?v=20261202193856"></script>
 </head>
 <body>
 <main><div class="wrap narrow" style="padding:32px 16px 48px" id="box"><div class="empty">載入中…</div></div></main>
 <script type="module">
-import { store } from "./assets/store.js?v=20261202192750";
-import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261202192750";
+import { crestHTML, bindCrest } from "./assets/avatar.js?v=20261202193856";
+import { store } from "./assets/store.js?v=20261202193856";
+import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261202193856";
 const CFG = window.BLOG_CONFIG;
 header("member"); footer();
 const box = document.getElementById("box");
@@ -55,7 +56,7 @@ store.onAuth(async u => {
   const roman = n => [[40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((out, [v, r]) => { while (n >= v) { out += r; n -= v; } return out; }, "");
   document.body.classList.add("vip-lux");
   box.innerHTML = `
-    <div class="vx-card"><div class="vx-k">VIP MEMBER</div><div class="vx-crest" aria-hidden="true">${esc([...(u.nickname || u.name || "V").trim()][0]?.toUpperCase() || "V")}</div>
+    <div class="vx-card"><div class="vx-k">VIP MEMBER</div>${crestHTML(u)}
       <h1 class="vx-name">${esc(u.nickname || u.name)}</h1><div class="vx-sub">尊榮會員・專屬內容</div>
       <div class="vx-foot"><span class="vx-mail">${esc(u.email)}${u.isAdmin ? "<br>管理員" : ""}</span>
         ${CFG.bookingUrl ? `<a class="vx-book member-book" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約一對一諮詢</a>` : ""}</div>
@@ -63,6 +64,7 @@ store.onAuth(async u => {
     ${feat ? `<h2 class="vx-sec">${report ? "本期月報" : "最新發布"}</h2>
       <a class="vx-item vx-feat" href="${href(feat)}">${meta(feat)}<span class="vx-t">${vipTitle(feat)}</span><span class="vx-go">閱讀全文 →</span></a>` : `<h2 class="vx-sec">會員典藏</h2><p class="stamp" style="text-align:center">VIP 文章準備中，敬請期待。</p>`}
     ${rest.length ? `<h2 class="vx-sec">會員典藏</h2>` + rest.map((p, i) => `<a class="vx-item vx-row" href="${href(p)}"><span class="vx-no" aria-hidden="true">${roman(i + 1)}</span><span class="vx-body">${meta(p)}<span class="vx-t">${vipTitle(p)}</span></span></a>`).join("") : ""}`;
+  bindCrest(store, u);
 });
 </script>
 </body>

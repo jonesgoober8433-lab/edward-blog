@@ -864,6 +864,17 @@ body.vip-lux { --bg: #FBF6EA; --vx-paper: #FFFDF7; --vx-ink: #33261A; --vx-mu: #
 .vx-card::after { content: ""; position: absolute; inset: -40% 55% -40% 15%; background: linear-gradient(90deg, transparent, rgba(255, 241, 200, .09), transparent); transform: rotate(22deg); pointer-events: none; }
 .vx-k { font: 700 12px "Cormorant Garamond", Georgia, serif; letter-spacing: .34em; color: #D9B86F; }
 .vx-crest { position: absolute; right: 22px; top: 20px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid #D9B86F; display: grid; place-items: center; font: 700 24px "Cormorant Garamond", var(--serif); color: #E8CB86; }
+.vx-crest.edit { width: 60px; height: 60px; padding: 0; background: none; cursor: pointer; z-index: 2; }
+.vx-crest.edit img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; padding: 2px; }
+.vx-pen { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 12px/1 var(--sans); color: #1B150D; background: linear-gradient(180deg, #F0D794, #C19A4F); box-shadow: 0 0 0 2px #15120E; }
+.vx-crest.edit:focus-visible { outline: 2px solid #F0D794; outline-offset: 3px; }
+.vx-crest.edit ~ .vx-name { padding-right: 72px; box-sizing: border-box; }
+.ava-dlg { width: min(340px, calc(100% - 32px)); }
+.ava-dlg .ava-view { width: 132px; height: 132px; margin: 12px auto; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 2px solid #C9A45C; background: #15120E; color: #E8CB86; font: 700 56px "Cormorant Garamond", var(--serif); }
+.ava-dlg .ava-view img { width: 100%; height: 100%; object-fit: cover; }
+.ava-dlg .btn { display: block; width: 100%; margin-top: 8px; }
+.ava-dlg .btn[hidden] { display: none; }
+.ava-links { display: flex; justify-content: center; gap: 20px; margin-top: 6px; }
 .vx-name { margin: 26px 0 0; font: 700 30px/1.35 "Cormorant Garamond", var(--serif); letter-spacing: .06em; overflow-wrap: anywhere; color: #F0D794; background: linear-gradient(90deg, #F7E3AD, #C9A055, #F3DC9F); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; width: fit-content; max-width: 100%; }
 .vx-sub { font-size: 12px; letter-spacing: .2em; color: #BBA983; }
 .vx-foot { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
