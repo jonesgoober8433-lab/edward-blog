@@ -1,6 +1,6 @@
 // 文章頁畫面（正式文章頁 post.html 與後台裝置預覽 preview.html 共用）
-import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261202195541";
-import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261202195541";
+import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261202195724";
+import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261202195724";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
 const ICON_ARROW = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
@@ -62,9 +62,43 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     box.innerHTML = `<img src="${img.src}" alt=""><p>${esc(img.alt || "")}　點一下關閉</p>`;
     box.onclick = () => box.remove(); document.body.append(box);
   }));
+  mountChecklists(art, p.id);
   mountWho(art);
   mountCards(art);
   buildToc(art);
+}
+
+// 打勾清單：內文的「- [ ] 項目」變成整列可以點的清單。勾選只記在讀者自己的瀏覽器，不會傳出去
+// （只在文章畫面加工，不改 md()，後台視覺編輯器轉回 Markdown 才不會跑掉）
+function mountChecklists(art, postId) {
+  const boxOf = li => li.querySelector(":scope > input[type=checkbox], :scope > p:first-child > input[type=checkbox]:first-child");
+  const lists = [...art.querySelectorAll(".prose ul")].filter(ul => ul.children.length && [...ul.children].every(boxOf));
+  const key = "eb-check:" + postId;
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { }
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { } };
+  lists.forEach((ul, n) => {
+    ul.classList.add("checklist");
+    const foot = document.createElement("div"); foot.className = "ck-foot";
+    foot.innerHTML = `<span class="ck-count" aria-live="polite"></span><button type="button" class="ck-reset">清除重勾</button>`;
+    const rows = [...ul.children].map(li => {
+      const box = boxOf(li); box.remove();
+      const id = n + "|" + li.textContent.replace(/\s+/g, "");
+      const label = document.createElement("label"), txt = document.createElement("span");
+      txt.className = "ck-txt"; txt.append(...li.childNodes);
+      box.disabled = false; box.checked = !!saved[id];
+      label.append(box, txt); li.append(label);
+      box.addEventListener("change", () => { if (box.checked) saved[id] = 1; else delete saved[id]; save(); sync(); });
+      return { box, id };
+    });
+    const sync = () => {
+      const done = rows.filter(r => r.box.checked).length;
+      foot.querySelector(".ck-count").textContent = done === rows.length ? `✓ ${rows.length} 項全部完成` : `已勾 ${done}／${rows.length}`;
+      foot.classList.toggle("done", done === rows.length);
+      foot.querySelector(".ck-reset").hidden = !done;
+    };
+    foot.querySelector(".ck-reset").onclick = () => { rows.forEach(r => { r.box.checked = false; delete saved[r.id]; }); save(); sync(); };
+    ul.after(foot); sync();
+  });
 }
 
 // 左右滑動卡片：箭頭、第幾張／共幾張、滑到頭時箭頭變淡（寫法見 ui.js 的 md()）
