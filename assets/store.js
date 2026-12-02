@@ -43,7 +43,7 @@ function demoStore() {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("edward-blog:" + s));
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved" } : null; };
+  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved" } : null; };
   const emit = () => listeners.forEach(fn => fn(me()));
 
   return {
@@ -68,6 +68,10 @@ function demoStore() {
     async signOut() { db.session = null; save(); emit(); },
     async resetPassword() { throw new Error("示範模式沒有寄信功能；正式模式會寄重設密碼信"); },
     async resendVerification() { },
+    async signInGoogle() { throw new Error("示範模式沒有 Google 登入"); },
+    async setNickname(nickname) { const u = db.users.find(u => u.uid === db.session); if (u) { u.nickname = nickname; save(); } },
+    async getIdToken() { return ""; },
+    async refreshUser() { emit(); return me(); },
     async listPosts({ all = false } = {}) {
       const u = me();
       const now = Date.now();
@@ -166,11 +170,11 @@ async function firebaseStore() {
       if (u.emailVerified) { try { await fs.updateDoc(fs.doc(db, "members", u.uid), { emailVerified: true }); m.emailVerified = true; } catch (e) { } }
     }
     const status = isAdmin ? "approved" : (m?.status || "pending");
-    return { uid: u.uid, email: u.email, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified };
+    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified };
   }
   // 登入狀態確定後只通知一次。以前 ready() 跟 forEach 各叫一次，文章頁會把同一篇抓兩遍。
   let authGen = 0, authSettled = false, lastAuthKey;
-  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0].join("|") : "";
+  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || ""].join("|") : "";
   function emitAuth() {
     const key = authKey(user);
     if (authSettled && key === lastAuthKey) return;
@@ -188,7 +192,7 @@ async function firebaseStore() {
   });
 
   const err = e => {
-    const m = { "auth/invalid-credential": "Email 或密碼不對", "auth/wrong-password": "Email 或密碼不對", "auth/user-not-found": "Email 或密碼不對", "auth/email-already-in-use": "這個 Email 已經註冊過了", "auth/weak-password": "密碼至少 6 個字", "auth/invalid-email": "Email 格式不對", "auth/too-many-requests": "嘗試太多次，請稍後再試", "permission-denied": "沒有權限" };
+    const m = { "auth/popup-closed-by-user": "Google 登入視窗關掉了，再按一次就可以", "auth/cancelled-popup-request": "Google 登入視窗關掉了，再按一次就可以", "auth/popup-blocked": "瀏覽器擋住了登入視窗，請允許彈出視窗後再按一次", "auth/operation-not-allowed": "Google 登入還沒開啟，請先用 Email 登入", "auth/unauthorized-domain": "Google 登入還沒設定好，請先用 Email 登入", "auth/invalid-credential": "Email 或密碼不對", "auth/wrong-password": "Email 或密碼不對", "auth/user-not-found": "Email 或密碼不對", "auth/email-already-in-use": "這個 Email 已經註冊過了", "auth/weak-password": "密碼至少 6 個字", "auth/invalid-email": "Email 格式不對", "auth/too-many-requests": "嘗試太多次，請稍後再試", "permission-denied": "沒有權限" };
     return new Error(m[e.code] || e.message);
   };
 
@@ -214,6 +218,31 @@ async function firebaseStore() {
       try { const c = await authM.signInWithEmailAndPassword(auth, email.trim(), password); user = await toUser(c.user); return user; } catch (e) { throw err(e); }
     },
     async signOut() { await authM.signOut(auth); },
+    // Google 登入＝註冊：第一次進來幫他建一筆會員資料（一般會員），是不是 VIP 之後由比對或後台決定
+    async signInGoogle() {
+      try {
+        const provider = new authM.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const c = await authM.signInWithPopup(auth, provider);
+        const isNew = !!authM.getAdditionalUserInfo(c)?.isNewUser;
+        const first = await toUser(c.user);
+        if (!first.isAdmin) {
+          const ref = fs.doc(db, "members", c.user.uid);
+          if (!(await fs.getDoc(ref)).exists()) await fs.setDoc(ref, { email: c.user.email, name: c.user.displayName || "", requestedAt: Date.now(), status: "pending", approved: false, emailVerified: false, via: "google" });
+        }
+        user = await toUser(c.user); emitAuth(); return { ...user, isNew };
+      } catch (e) { throw err(e); }
+    },
+    async setNickname(nickname) {
+      const raw = auth.currentUser; if (!raw) return;
+      const ref = fs.doc(db, "members", raw.uid);
+      try {
+        if ((await fs.getDoc(ref)).exists()) await fs.updateDoc(ref, { nickname });
+        else await fs.setDoc(ref, { email: raw.email, name: raw.displayName || "", nickname, requestedAt: Date.now(), status: "pending", approved: false, emailVerified: false });
+      } catch (e) { throw err(e); }
+    },
+    async getIdToken() { return auth.currentUser ? auth.currentUser.getIdToken(true) : ""; },
+    async refreshUser() { user = await toUser(auth.currentUser); emitAuth(); return user; },
     async resetPassword(email) { try { await authM.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw err(e); } },
     async resendVerification() { if (auth.currentUser) await authM.sendEmailVerification(auth.currentUser); },
     async listPosts({ all = false } = {}) {
@@ -303,7 +332,7 @@ async function fbReady() {
   return _fbReal;
 }
 if (MODE === "firebase" && !deferFirebase) bootFirebase();
-const FB_METHODS = ["signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
+const FB_METHODS = ["signInGoogle", "setNickname", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
 function firebaseFacade() {
   const queued = [];
   const call = name => async (...args) => (await fbReady())[name](...args);
@@ -364,7 +393,7 @@ function asViewer(u) {
   if (!v || !u?.isAdmin) return u;
   if (v === "guest") return null;
   const vip = v === "vip";
-  return { ...u, name: "王小明", email: "client@example.com", isAdmin: false, approved: vip, status: vip ? "approved" : "pending", emailVerified: vip };
+  return { ...u, nickname: "小明", name: "王小明", email: "client@example.com", isAdmin: false, approved: vip, status: vip ? "approved" : "pending", emailVerified: vip };
 }
 const _onAuth = store.onAuth.bind(store);
 store.onRealAuth = _onAuth;                       // 右下身分選單用：要知道真正登入的是誰
