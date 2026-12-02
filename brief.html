@@ -10,8 +10,8 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
 <link rel="preconnect" href="https://firestore.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261202162208">
-<script src="config.js?v=20261202162208"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202181644">
+<script src="config.js?v=20261202181644"></script>
 </head>
 <body>
 <main><div class="wrap narrow article">
@@ -22,9 +22,9 @@
 </div></main>
 <script>window.__ebDeferFirebase = true;</script>
 <script type="module">
-import { store } from "./assets/store.js?v=20261202162208";
-import { header, footer, toast } from "./assets/ui.js?v=20261202162208";
-import { loadIndex, loadBriefRows, merge, renderBrief, fmtDay } from "./assets/brief.js?v=20261202162208";
+import { store } from "./assets/store.js?v=20261202181644";
+import { header, footer, toast } from "./assets/ui.js?v=20261202181644";
+import { loadIndex, loadBriefRows, merge, renderBrief, fmtDay } from "./assets/brief.js?v=20261202181644";
 const el = document.getElementById("bf");
 header("brief"); footer();
 let rows = null, authUser, paintKey = "";
@@ -33,8 +33,15 @@ function sameUser(a, b) {
   if (!a || !b) return false;
   return a.uid === b.uid && !!a.isAdmin === !!b.isAdmin;
 }
-function paint(u) {
+// 要不要擋一半：沒登入才擋。登入狀態還沒查出來前，先照這台裝置上次的狀態畫，會員才不會閃一下鎖頭。
+function gated() {
+  if (!window.BLOG_CONFIG.membersEnabled) return false;
+  if (authUser !== undefined) return !authUser;
+  try { return !localStorage.getItem("eb-signed"); } catch (e) { return true; }
+}
+function paint() {
   if (!rows) return;
+  const u = authUser, gate = gated();
   const want = new URLSearchParams(location.search).get("d");
   // 讀者只看已上線的日子；管理員晚一點補上草稿
   const shown = [];
@@ -42,7 +49,7 @@ function paint(u) {
     if (row.ok || u?.isAdmin) shown.push(row);
     if (shown.length >= 400) break;
   }
-  const key = shown.map(x => x.d + (x.ok ? "1" : "0")).join(",") + "|" + (u?.isAdmin ? "a" : "");
+  const key = shown.map(x => x.d + (x.ok ? "1" : "0")).join(",") + "|" + (u?.isAdmin ? "a" : "") + (gate ? "g" : "");
   if (key === paintKey) return;
   paintKey = key;
   if (!shown.length) { el.innerHTML = `<div class="empty">早報準備中，每天早上 10 點見！</div>`; return; }
@@ -61,7 +68,7 @@ function paint(u) {
   if (shown[i - 1]) { next.hidden = false; next.href = "?d=" + shown[i - 1].d; }
   const b = merge(cur.raw, cur.ov);
   document.title = `${fmtDay(b.date)} 每日財經早報｜Edward 的 Blog`;
-  renderBrief(el, b);
+  renderBrief(el, b, { gate });
   if (!cur.ok) {
     const sch = cur.ov?.status === "scheduled";
     const at10 = Date.parse(`${cur.d}T10:00:00+08:00`);
@@ -84,13 +91,13 @@ function paint(u) {
 store.onAuth(u => {
   if (authUser !== undefined && sameUser(authUser, u)) return;
   authUser = u;
-  if (u?.isAdmin) paint(u);
+  paint();
 });
 async function loadBriefs() {
   try {
     const all = (await loadIndex()).sort().reverse();
     rows = await loadBriefRows(all);
-    paint(authUser?.isAdmin ? authUser : null);
+    paint();
   } finally {
     store.startFirebase();
   }

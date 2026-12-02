@@ -1,5 +1,5 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE } from "./store.js?v=20261202162208";
+import { store, MODE } from "./store.js?v=20261202181644";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +25,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202162208 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202181644 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -180,7 +180,11 @@ export function header(active = "") {
   };
   draw(null, false);
   if (!window.__ebThemeSync) { window.__ebThemeSync = 1; addEventListener("eb-theme", () => { const b = document.getElementById("themeBtn"); if (b) { b.outerHTML = themeBtn(); document.getElementById("themeBtn").onclick = toggleTheme; } }); }
-  store.onAuth(u => draw(u, true));
+  store.onAuth(u => {
+    // 記住這台裝置有沒有登入，早報頁一打開就知道要不要擋
+    try { u ? localStorage.setItem("eb-signed", "1") : localStorage.removeItem("eb-signed"); } catch (e) { }
+    draw(u, true);
+  });
 }
 
 // 黑暗／日光模式切換鈕（右上角）

@@ -890,3 +890,24 @@ body.vip-lux { --bg: #FBF6EA; --vx-paper: #FFFDF7; --vx-ink: #33261A; --vx-mu: #
   body #box.wrap { padding-left: 14px !important; padding-right: 14px !important; padding-top: 20px !important; }
   #box .panel { padding-left: 16px; padding-right: 16px; }
 }
+
+/* 早報擋牆：訪客看一半，後面標題清楚、內文半透明加鎖（Edward 2026-12-02） */
+.bf-lk { display: inline-block; color: var(--gold); margin-right: 6px; vertical-align: -1px; font-size: .9em; }
+.bf-locked .bf-cover { opacity: .55; }
+.bf-locked { position: relative; cursor: pointer; }
+.bf-locked .bf-txt { position: static; }
+.bf-locked .bf-no { position: static; float: right; }
+.bf-veil { min-height: 76px; display: grid; }
+.bf-veil p, .bf-veil-ico { grid-area: 1 / 1; }
+.bf-veil p { margin: 0; max-height: 84px; overflow: hidden; opacity: .55; filter: blur(2.5px); user-select: none; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 10%, transparent 95%); mask-image: linear-gradient(#000 10%, transparent 95%); }
+.bf-veil-ico, .bf-join-ico { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--navy); color: var(--card); }
+.bf-veil-ico { place-self: center; width: 48px; height: 48px; font-size: 24px; box-shadow: var(--shadow); }
+/* 整張鎖住的卡片都可以點，直接到免費註冊 */
+.bf-veil-ico::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.bf-join { margin-top: 18px; text-align: center; background: var(--card); border: 2px solid var(--gold); border-radius: 16px; padding: 22px 18px 16px; box-shadow: var(--shadow); scroll-margin-top: 90px; }
+.bf-join-ico { width: 52px; height: 52px; font-size: 26px; margin: 0 auto 10px; }
+.bf-join h3 { margin: 0 0 4px; font: 700 20px/1.5 var(--serif); }
+.bf-join p { margin: 0 0 14px; color: var(--mu); }
+.bf-join .btn { display: inline-block; min-width: 200px; }
+.bf-join .bf-join-in { margin: 12px 0 0; font-size: 14px; }
