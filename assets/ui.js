@@ -212,7 +212,6 @@ function drawViewBar(u) {
   bar.querySelector("select").onchange = e => switchView(e.target.value);
 }
 
-// 黑暗／日光模式切換鈕（右上角）
 // 會員放了照片：右下角有一個自己的圓形頭像一路跟著（手機、平板、電腦都有），點一下回會員頁
 function drawMe(u) {
   let a = document.getElementById("meFab");
@@ -225,6 +224,7 @@ function drawMe(u) {
   a.querySelector("img").src = src;
 }
 
+// 黑暗／日光模式切換鈕（右上角）
 function themeBtn() {
   const dark = document.documentElement.dataset.theme === "dark";
   return `<button type="button" class="theme-btn" id="themeBtn" aria-label="${dark ? "切換成日光模式" : "切換成黑暗模式"}" title="${dark ? "切換成日光模式" : "切換成黑暗模式"}">${dark
