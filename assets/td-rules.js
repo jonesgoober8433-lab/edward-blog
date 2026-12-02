@@ -6,6 +6,12 @@ export function addSpecialRules(td) {
     filter: n => n.nodeName === "SPAN" && n.classList.contains("who") && n.hasAttribute("data-tip"),
     replacement: (c, n) => `[[${n.textContent.trim()}|${n.getAttribute("data-tip")}]]`
   });
+  // 卡片裡的凸排行：畫面上是 <div class="hang">，存回去還原成「標籤：內容」一行
+  td.addRule("hang", {
+    filter: n => n.nodeName === "DIV" && n.classList.contains("hang"),
+    replacement: (c, n) => `\n${n.querySelector(".hk")?.textContent || ""}${td.turndown(n.querySelector(".hv")?.innerHTML || "").trim()}\n`
+  });
+  td.addRule("hline", { filter: n => n.nodeName === "DIV" && n.classList.contains("hline"), replacement: c => `\n${c.trim()}\n` });
   // :::cards ／ === 標題 ／ :::：每張卡片的內文再轉一次
   td.addRule("cards", {
     filter: n => n.nodeName === "DIV" && n.classList.contains("cards"),
