@@ -95,6 +95,11 @@ label { display: block; font-size: 13px; font-weight: 600; color: var(--mu); mar
 .card .cover { aspect-ratio: 16/8; background: var(--gold-soft) center/cover; position: relative; }
 .card .cover.blank { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); display: grid; place-items: center; }
 .card .cover.blank::after { content: attr(data-cat); color: var(--hero-accent); font: 700 22px var(--serif); letter-spacing: .3em; padding: 6px 18px; border-top: 1px solid rgba(233,211,172,.5); border-bottom: 1px solid rgba(233,211,172,.5); }
+/* 分類封面照片：整張顯示不裁到人像 */
+.card .cover.catimg { aspect-ratio: 1200/618; background-color: #543825; }
+.card .cover.catimg.vip { background-color: #17110c; }
+.card.featured .cover.catimg { aspect-ratio: auto; background-size: contain; background-repeat: no-repeat; }
+@media (max-width: 700px) { .card.featured .cover.catimg { flex: none; aspect-ratio: 1200/618; min-height: 0; background-size: cover; } }
 .card .in { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .card h3 { margin: 0; font-size: 19px; }
 .card h3 .tl { display: block; }   /* 指定斷行：每段一行，太長才自動再換 */

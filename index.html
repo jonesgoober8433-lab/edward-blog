@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261202154940">
-<script src="config.js?v=20261202154940"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261202162208">
+<script src="config.js?v=20261202162208"></script>
 </head>
 <body>
 <main>
@@ -36,11 +36,11 @@
   </div>
 </main>
 <script type="module">
-import { store, MODE } from "./assets/store.js?v=20261202154940";
-import { readPublicCache } from "./assets/postcache.js?v=20261202154940";
-import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261202154940";
-import { mountMarket } from "./assets/market.js?v=20261202154940";
-import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261202154940";
+import { store, MODE } from "./assets/store.js?v=20261202162208";
+import { readPublicCache } from "./assets/postcache.js?v=20261202162208";
+import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261202162208";
+import { mountMarket } from "./assets/market.js?v=20261202162208";
+import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261202162208";
 const startCharts = mountMarket(document.getElementById("mkt"));
 function showBrief() {
   loadIndex().then(latestVisible).then(b => {
@@ -118,6 +118,15 @@ document.getElementById("filters").addEventListener("click", e => {
 });
 q.addEventListener("input", render);
 
+// 沒有自訂封面圖的文章，用分類封面（VIP 文章一律用黑金那張）；沒有對應照片的分類維持色塊
+const CAT_COVERS = { "投資理財": "invest", "保險規劃": "insurance", "社會保險": "social", "退休傳承": "retire", "時事觀點": "views", "新手入門": "starter", "生活財商": "life" };
+function coverHtml(p) {
+  if (p.cover) return `<div class="cover" style="background-image:url('${esc(p.cover)}')"></div>`;
+  const vip = p.visibility === "members", key = vip ? "vip" : CAT_COVERS[p.category];
+  if (!key) return `<div class="cover blank" data-cat="${esc(p.category || "Edward")}"></div>`;
+  return `<div class="cover catimg ${vip ? "vip" : ""}" role="img" aria-label="${esc(vip ? "VIP 專區" : p.category)}" style="background-image:url('images/categories/${key}.jpg')"></div>`;
+}
+
 function render() {
   const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const list = posts.filter(p => (cat === "全部" || p.category === cat) &&
@@ -129,7 +138,7 @@ function render() {
   grid.innerHTML = list.map((p, i) => `
     <a class="card ${showFeatured && i === 0 && p.pinned && !sorting ? "featured" : ""}" href="post.html?id=${encodeURIComponent(p.id)}" data-id="${esc(p.id)}" ${sorting ? `draggable="true"` : ""}>
       ${sorting ? `<span class="sort-ctl"><span class="grip">⠿ 拖曳</span><button type="button" data-mv="up" aria-label="往前">▲</button><button type="button" data-mv="down" aria-label="往後">▼</button></span>` : ""}
-      <div class="cover ${p.cover ? "" : "blank"}" data-cat="${esc(p.category || "Edward")}" ${p.cover ? `style="background-image:url('${esc(p.cover)}')"` : ""}></div>
+      ${coverHtml(p)}
       <div class="in">
         <span class="tag">${esc(p.category || "")}</span>
         <h3>${cardTitle(p)}</h3>
