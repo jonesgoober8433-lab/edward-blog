@@ -13,7 +13,8 @@
   "2026-11-28",
   "2026-11-29",
   "2026-11-30",
-  "2026-12-01"
+  "2026-12-01",
+  "2026-12-02"
  ],
  "terms": [
   "權值股",
@@ -29,6 +30,7 @@
   "物價指數連動調整（COLA, Cost-of-Living Adjustment）",
   "確定提撥制（Defined Contribution）",
   "費城半導體指數（SOX, Philadelphia Semiconductor Index）",
-  "MSCI指數權重調整（MSCI Index Rebalancing）"
+  "MSCI指數權重調整（MSCI Index Rebalancing）",
+  "獲利了結（Profit-Taking）"
  ]
 }
