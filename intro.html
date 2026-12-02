@@ -43,6 +43,8 @@ br.mb{display:none}
 @media (max-width:760px){br.mb{display:inline}.pc{display:none}}
 .lbl b{display:block;font-family:'Noto Serif TC',serif;font-size:clamp(18px,2.2vw,34px);color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .lbl span{display:block;font-size:clamp(12px,1.2vw,18px);color:var(--soft);margin-top:4px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+/* 手機版三層工具：字貼在各層正面；最上層是淺色，改用深色字 */
+@media (max-width:759.98px){.lbl .tier span{color:#FFF6E8;font-weight:600}.lbl .tier1 b,.lbl .tier1 span{color:#24150a;text-shadow:0 0 8px rgba(255,240,210,.55)}.lbl .tier1 span{font-weight:700}}
 /* 卡片頁 */
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,32px);margin-top:28px;max-width:1300px}
 .card{background:rgba(42,29,21,.78);border:1px solid rgba(200,132,63,.35);border-radius:18px;padding:clamp(16px,2.4vw,36px);backdrop-filter:blur(6px)}
@@ -356,12 +358,21 @@ slides.push((()=>{
   let t=0;
   return { scene, cam,
     enter(){ t=0; setText('<p class="t-eyebrow line" data-d="0">我怎麼幫你</p><p class="t-big line" data-d="1">三層工具，由內而外</p>','top');
-      setLabels([{obj:anchors[0], html:'<b>① 心態認知</b><span>先想清楚目標、建立長期主義</span>', delay:1500},
-                 {obj:anchors[1], html:'<b>② 非金融服務</b><span>收支儀表板・職涯定價・專家轉介</span>', delay:1900},
-                 {obj:anchors[2], html:'<b>③ 金融工具</b><span>保經全市場保險・基金・ETF・黃金</span>', delay:2300}]); },
-    update(dt){ t+=dt; layers.forEach((m,i)=>{ const k = ease((t-.2-i*.35)/1.4); m.position.y = (2-i)*1.6*k - (1-k)*3; m.rotation.y = t*.15*(i%2?-1:1); m.material.opacity = .95*k;
-        isNarrow() ? anchors[i].position.set(0, m.position.y + 1.15, data[i][0]*.15) : anchors[i].position.set(data[2][0] + 2.6, m.position.y, 0); });
-      const n = isNarrow(); cam.position.set(Math.sin(t*.07)*(n?.5:1.2), n?9:7.5, n?22:14); cam.lookAt(n?0:2.5, n?2.2:3.4, 0); placeLabels(cam); }
+      setLabels([{obj:anchors[0], html:'<div class="tier1"><b>① 心態認知</b><span>先想清楚目標、建立長期主義</span></div>', delay:1500},
+                 {obj:anchors[1], html:'<div class="tier"><b>② 非金融服務</b><span>收支儀表板・職涯定價・專家轉介</span></div>', delay:1900},
+                 {obj:anchors[2], html:'<div class="tier"><b>③ 金融工具</b><span>保經全市場保險・基金・ETF・黃金</span></div>', delay:2300}]); },
+    update(dt){ t+=dt; const n = isNarrow();
+      // 手機版：三層做成貼合的立體塔，每層的字就放在自己那一層的正面
+      const R = [3.05,3.8,4.55], TH = 2.6;
+      layers.forEach((m,i)=>{ const k = ease((t-.2-i*.35)/1.4), r = data[i][0];
+        m.scale.set(n?R[i]/r:1, n?TH/.35:1, n?R[i]/r:1);
+        m.position.y = (n ? (1-i)*TH*k : (2-i)*1.6*k) - (1-k)*3; m.rotation.y = t*.15*(i%2?-1:1);
+        m.material.opacity = (n?1:.95)*k; m.material.emissive.setHex(data[i][1]); m.material.emissiveIntensity = n ? [.12,.1,.14][i] : 0;
+        n ? anchors[i].position.set(0, m.position.y, R[i]) : anchors[i].position.set(data[2][0] + 2.6, m.position.y, 0); });
+      if(n){ const k = .768, dist = Math.max(10/(k*cam.aspect), 18/k), vh = dist*k, el = .22, up = vh*.09;
+        dl.position.set(2,6,10); cam.position.set(0, up + Math.sin(el)*dist, R[2] + Math.cos(el)*dist); cam.lookAt(0, up, R[2]); }
+      else { dl.position.set(5,10,6); cam.position.set(Math.sin(t*.07)*1.2, 7.5, 14); cam.lookAt(2.5, 3.4, 0); }
+      cam.updateMatrixWorld(); placeLabels(cam); }
   };
 })());
 
@@ -413,7 +424,7 @@ slides.push((()=>{
   let t=0;
   return { scene, cam,
     enter(){ t=0; cam.position.set(0,0,10); cam.lookAt(0,0,-5);
-      setText('<p class="t-eyebrow line" data-d="0">關於我</p><p class="t-big line" data-d="1" style="font-size:clamp(44px,7vw,110px)">Edward</p><p class="t-lead line" data-d="2">保險經紀 × 人生財務教練</p><div class="pills line" data-d="4"><span class="pill">處經理</span><span class="pill">CFC 專業財務教練</span><span class="pill">保經全市場，不綁單一公司</span></div><p class="t-lead line" data-d="5" style="font-size:clamp(15px,1.7vw,24px)">親和、有自己的觀點<span class="pc">，</span><br class="mb">討厭廢話，見面就談正事。</p>'); },
+      setText('<p class="t-eyebrow line" data-d="0">關於我</p><p class="t-big line" data-d="1" style="font-size:clamp(44px,7vw,110px)">Edward</p><p class="t-lead line" data-d="2">保險經紀 × 人生財務教練</p><div class="pills line" data-d="4"><span class="pill">處經理</span><span class="pill">CFC 專業財務教練</span><span class="pill">幫客戶找公司，不幫公司找客戶</span></div><p class="t-lead line" data-d="5" style="font-size:clamp(15px,1.7vw,24px)">親和、有自己的觀點<span class="pc">，</span><br class="mb">討厭廢話，見面就談正事。</p>'); },
     update(dt){ t+=dt; scene.rotation.y = t*.015; glow.scale.setScalar(10 + Math.sin(t*1.3)*.6); }
   };
 })());
