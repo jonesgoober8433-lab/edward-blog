@@ -165,10 +165,10 @@ export function header(active = "") {
   document.body.prepend(el);
   // 公開選單先畫。登入／登出、後台按鈕等 auth 與角色文件查完再補，不要擋文章。
   const draw = (u, authReady) => {
-    // 順序：早報、文章、VIP、關於我、後台（後台裡再分文章後台／早報後台）
+    // 順序：早報、文章、VIP、認識 Edward、後台（後台裡再分文章後台／早報後台）
     const links = [["brief.html", "早報", "brief"], ["index.html", "文章", "home"]];
     if (CFG.membersEnabled) links.push(["member.html", "VIP", "member"]);
-    links.push(["about.html", "關於我", "about"]);
+    links.push(["about.html", "認識 Edward", "about"]);
     if (u?.isAdmin) links.push(["admin.html", "後台", active === "badmin" ? "badmin" : "admin"]);
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");
     const account = !authReady ? ""
@@ -189,6 +189,7 @@ export function header(active = "") {
     // 記住這台裝置有沒有登入，早報頁一打開就知道要不要擋
     try { u ? localStorage.setItem("eb-signed", "1") : localStorage.removeItem("eb-signed"); } catch (e) { }
     draw(u, true);
+    drawMe(u);
   });
   store.onRealAuth(u => { drawViewBar(u); mountOnboard(store, u, viewAs()); });
 }
@@ -212,6 +213,18 @@ function drawViewBar(u) {
 }
 
 // 黑暗／日光模式切換鈕（右上角）
+// 會員放了照片：右下角有一個自己的圓形頭像一路跟著（手機、平板、電腦都有），點一下回會員頁
+function drawMe(u) {
+  let a = document.getElementById("meFab");
+  const src = u?.avatar || "";
+  document.body.classList.toggle("has-me", !!src);
+  if (!src) { a?.remove(); return; }
+  if (!a) { a = document.createElement("a"); a.id = "meFab"; a.className = "me-fab"; a.href = "member.html"; a.innerHTML = `<img alt="">`; document.body.append(a); }
+  const name = u.nickname || u.name || "我";
+  a.title = `${name}（我的會員頁）`; a.setAttribute("aria-label", `${name}，前往我的會員頁`);
+  a.querySelector("img").src = src;
+}
+
 function themeBtn() {
   const dark = document.documentElement.dataset.theme === "dark";
   return `<button type="button" class="theme-btn" id="themeBtn" aria-label="${dark ? "切換成日光模式" : "切換成黑暗模式"}" title="${dark ? "切換成日光模式" : "切換成黑暗模式"}">${dark
