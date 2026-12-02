@@ -112,6 +112,7 @@
           <button class="btn ghost sm" data-ins="a">連結</button>
           <button class="btn ghost sm" data-ins="img">圖片</button>
           <button class="btn ghost sm" data-ins="tbl">表格</button>
+          <button class="btn ghost sm" data-ins="cards" title="左右滑動的卡片，把資訊放進每張卡片">輪播</button>
           <span class="sep"></span>
           <label class="btn gold sm" title="也可以直接 Command＋V 貼上，或從照片 App 拖進來">🖼 上傳圖片<input type="file" id="pickImg" accept="image/*,video/*" multiple hidden></label>
           <button class="btn ghost sm" data-media-lib type="button">📚 照片庫</button>
@@ -141,6 +142,7 @@
           <button class="btn ghost sm" data-cmd="insertUnorderedList">條列</button>
           <button class="btn ghost sm" data-cmd="insertOrderedList">編號</button>
           <button class="btn ghost sm" data-cmd="link">連結</button>
+          <button class="btn ghost sm" id="vCards" type="button" title="插入左右滑動的卡片，把資訊放進每張卡片">輪播</button>
           <label class="btn gold sm" title="也可以直接 Command＋V 貼上，或從照片 App 拖進來">🖼 上傳圖片<input type="file" id="pickImg2" accept="image/*,video/*" multiple hidden></label>
           <button class="btn ghost sm" data-media-lib type="button">📚 照片庫</button>
           <button class="btn ghost sm" data-video type="button">🎬 YouTube</button>
@@ -373,11 +375,11 @@ function start() {
     const pub = !cur.publishedAt || cur.status !== "published" ? "尚未發布" : (cur.publishedAt > Date.now() ? "已預定 " : "") + fmtTime(cur.publishedAt);
     $("stamps").textContent = cur.id ? `建立：${fmtTime(cur.createdAt)}　｜　發布：${pub}　｜　最後更新：${fmtTime(cur.updatedAt)}` : "還沒儲存";
   }
-  function preview() { if (!$("preview")) return; $("preview").innerHTML = md($("body").value) || `<p class="stamp">預覽會出現在這裡</p>`; hydrateMedia($("preview")); }
+  function preview() { if (!$("preview")) return; $("preview").innerHTML = md($("body").value) || `<p class="stamp">預覽會出現在這裡</p>`; hydrateMedia($("preview")); if (typeof syncAllCards === "function") syncAllCards($("preview")); }
   root.addEventListener("input", e => { if (e.target.closest(".panel") && e.target.id !== "filter") { dirty = true; if (e.target.id === "body") preview(); } });
   window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  const INS = { h2: ["\n## ", "標題", ""], h3: ["\n### ", "小標", ""], b: ["**", "粗體字", "**"], ul: ["\n- ", "重點", ""], ol: ["\n1. ", "第一點", ""], q: ["\n> ", "重點提醒", ""], a: ["[", "連結文字", "](https://)"], img: ["![", "圖片說明", "](https://圖片網址)"], tbl: ["\n| 項目 | 數字 | 說明 |\n|---|---|---|\n| ", "", " |  |  |\n"] };
+  const INS = { h2: ["\n## ", "標題", ""], h3: ["\n### ", "小標", ""], b: ["**", "粗體字", "**"], ul: ["\n- ", "重點", ""], ol: ["\n1. ", "第一點", ""], q: ["\n> ", "重點提醒", ""], a: ["[", "連結文字", "](https://)"], img: ["![", "圖片說明", "](https://圖片網址)"], cards: ["\n\n:::cards\n=== 卡片一\n", "標籤：內容", "\n=== 卡片二\n標籤：內容\n=== 卡片三\n標籤：內容\n:::\n\n"], tbl: ["\n| 項目 | 數字 | 說明 |\n|---|---|---|\n| ", "", " |  |  |\n"] };
   document.querySelector(".toolbar").addEventListener("click", e => {
     const b = e.target.closest("[data-ins]"); if (!b) return;
     const [pre, def, post] = INS[b.dataset.ins], ta = $("body"), s = ta.selectionStart, en = ta.selectionEnd;
@@ -483,7 +485,27 @@ function start() {
       return st.length ? `<span style="${st.join(";")}">${content}</span>` : content;
     }
   });
-  function toVisual() { $("visual").innerHTML = md($("body").value, { embed: false }); hydrateMedia($("visual")); }
+  const CARDS_TPL = ":::cards\n=== 卡片一\n標籤：內容\n=== 卡片二\n標籤：內容\n=== 卡片三\n標籤：內容\n:::";
+  // 後台編輯區、預覽區的輪播：按 ‹ › 可以翻卡片，第幾張／共幾張跟著更新
+  function syncCards(box) {
+    const track = box.querySelector(".cards-track"); if (!track || !track.children.length) return;
+    const slides = [...track.children], w = slides[0].getBoundingClientRect().width + 12;
+    const i = Math.min(slides.length - 1, Math.round(track.scrollLeft / (w || 1)));
+    const c = box.querySelector(".cards-count"), pv = box.querySelector(".cards-prev"), nx = box.querySelector(".cards-next");
+    if (c) c.textContent = `${i + 1} / ${slides.length}`;
+    if (pv) pv.disabled = track.scrollLeft < 4;
+    if (nx) nx.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+  }
+  function syncAllCards(root) { (root || document).querySelectorAll(".cards").forEach(b => { b.querySelectorAll(".cards-nav").forEach(n => n.setAttribute("contenteditable", "false")); syncCards(b); }); }
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".cards-prev,.cards-next"); if (!b || !b.closest("#visual,#preview")) return;
+    e.preventDefault();
+    const box = b.closest(".cards"), track = box.querySelector(".cards-track"), step = track.children[0].getBoundingClientRect().width + 12;
+    track.scrollBy({ left: b.classList.contains("cards-prev") ? -step : step, behavior: "smooth" });
+    setTimeout(() => syncCards(box), 400);
+  });
+  document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("cards-track") && t.closest("#visual,#preview")) syncCards(t.closest(".cards")); }, true);
+  function toVisual() { $("visual").innerHTML = md($("body").value, { embed: false }); hydrateMedia($("visual")); syncAllCards($("visual")); }
   function fromVisual() { $("body").value = td.turndown($("visual").innerHTML).replace(/\n{3,}/g, "\n\n").trim() + "\n"; preview(); }
   function setMode(m) {
     if (m === mode) return;
@@ -633,6 +655,7 @@ function start() {
   });
   document.querySelectorAll("[data-media-lib]").forEach(b => b.onclick = () => media.openLib());
   $("pickImg2").addEventListener("change", e => { media.upload(e.target.files); e.target.value = ""; });
+  $("vCards").onclick = () => { vis.focus(); exec("insertHTML", md(CARDS_TPL, { embed: false }) + "<p><br></p>"); syncAllCards($("visual")); };
   document.querySelectorAll("[data-video]").forEach(b => b.onclick = () => { $("vidUrl").value = ""; $("vidTitle").value = ""; $("dlgVideo").showModal(); $("vidUrl").focus(); });
   $("vidOk").onclick = async () => {
     const u = $("vidUrl").value.trim(), m = document.querySelector('input[name="vidMode"]:checked').value;
