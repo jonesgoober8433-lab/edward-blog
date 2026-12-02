@@ -1,5 +1,5 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE } from "./store.js?v=20261202140726";
+import { store, MODE } from "./store.js?v=20261202142633";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -25,7 +25,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202140726 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202142633 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -78,6 +78,8 @@ export function md(text, { embed = true } = {}) {
   if (cardBlocks.length) html = html.replace(/<p>@@CARDS(\d+)@@<\/p>/g, (m, n) => cardsHtml(cardBlocks[+n], embed));
   return html;
 }
+// 卡片版面語法：「名稱｜值」＝名稱在左、值靠右用紅字大字（值開頭加 ~ 變灰字）；「※ 內容」＝底部小字；
+// 「標籤：內容」＝凸排。
 // 標準凸排：卡片裡「標籤：內容」的行（標籤 10 字內、用全形冒號），標籤固定在左欄，
 // 內容換行時整齊對齊在標籤右邊，不會掉到標籤正下方。同一張卡片的標籤欄寬度一致。
 function hangRows(html) {
@@ -85,10 +87,22 @@ function hangRows(html) {
   const w = t => [...t].reduce((a, c) => a + (/[\u2e80-\u9fff\uff00-\uffef]/.test(c) ? 1 : 0.55), 0);
   const out = html.replace(/<p>([\s\S]*?)<\/p>/g, (m, inner) => {
     const segs = inner.split(/<br\s*\/?>\s*/);
-    const rows = segs.map(seg => { const k = /^([^<>：，。,]{1,10}：)\s*([\s\S]+)$/.exec(seg.trim()); return k ? { k: k[1], v: k[2] } : null; });
+    const rows = segs.map(seg => {
+      const t = seg.trim(); let k;
+      if ((k = /^([^<>｜]{1,20})｜\s*([\s\S]+)$/.exec(t))) return { kv: k[1].trim(), v: k[2] };      // 名稱｜值（值靠右、紅字；開頭加 ~ 變灰字）
+      if ((k = /^※\s*([\s\S]+)$/.exec(t))) return { note: k[1] };                                      // ※ 小字備註
+      if ((k = /^([^<>：，。,]{1,10}：)\s*([\s\S]+)$/.exec(t))) return { k: k[1], v: k[2] };            // 標籤：內容（凸排）
+      return null;
+    });
     if (!rows.some(Boolean)) return m;
-    rows.forEach(r => { if (r) lw = Math.max(lw, w(r.k)); });
-    return segs.map((seg, n) => rows[n] ? `<div class="hang"><span class="hk">${rows[n].k}</span><span class="hv">${rows[n].v}</span></div>` : `<div class="hline">${seg}</div>`).join("");
+    rows.forEach(r => { if (r?.k) lw = Math.max(lw, w(r.k)); });
+    return segs.map((seg, n) => {
+      const r = rows[n];
+      if (!r) return `<div class="hline">${seg}</div>`;
+      if (r.kv !== undefined) { const mu = /^~\s*/.test(r.v); return `<div class="kv"><span class="kv-k">${r.kv}</span><span class="kv-v${mu ? " mu" : ""}">${r.v.replace(/^~\s*/, "")}</span></div>`; }
+      if (r.note !== undefined) return `<div class="knote">${r.note}</div>`;
+      return `<div class="hang"><span class="hk">${r.k}</span><span class="hv">${r.v}</span></div>`;
+    }).join("");
   });
   return { html: out, lw: lw ? Math.ceil((lw + 0.3) * 10) / 10 : 0 };
 }
