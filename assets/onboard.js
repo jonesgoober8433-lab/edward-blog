@@ -11,7 +11,9 @@ export async function mountOnboard(store, u, preview = "") {
   // 管理員用身分預覽切到「VIP 客戶」時，播一次歡迎動畫給他看
   if (u?.isAdmin) {
     try {
-      if (preview === "vip" && !sessionStorage.getItem("eb-welcome-preview")) { sessionStorage.setItem("eb-welcome-preview", "1"); vipWelcome("小明"); }
+      // 先切「一般會員」再切「VIP 客戶」＝看升級恭喜版
+      if (preview === "member") sessionStorage.setItem("eb-preview-member", "1");
+      if (preview === "vip" && !sessionStorage.getItem("eb-welcome-preview")) { sessionStorage.setItem("eb-welcome-preview", "1"); vipWelcome("小明", undefined, !!sessionStorage.getItem("eb-preview-member")); sessionStorage.removeItem("eb-preview-member"); }
       if (preview !== "vip") sessionStorage.removeItem("eb-welcome-preview");
     } catch (e) { }
     return;
@@ -19,26 +21,27 @@ export async function mountOnboard(store, u, preview = "") {
   if (!u || busy) return;
   busy = true;
   try {
+    const roleKey = "eb-role:" + u.uid, doneKey = "eb-vip-welcomed:" + u.uid;
+    const before = get(roleKey);          // 這台裝置上次看到的身份
+    let nick = "", r = null;
     if (!u.nickname) {
-      const nick = await askNickname(u);
-      if (!nick) return;
-      await store.setNickname(nick);
-      await syncNotion(store, u, nick, true);
-      u = await store.refreshUser() || u;
-    } else if (!u.approved && u.emailVerified) {
-      await syncNotion(store, u, u.nickname, false);
-      u = await store.refreshUser() || u;
+      nick = await askNickname(u);
+      if (nick) await store.setNickname(nick);
     }
-    if (u.approved && !get("eb-vip-welcomed:" + u.uid)) { set("eb-vip-welcomed:" + u.uid, "1"); vipWelcome(u.nickname || u.name); }
+    if (nick || u.emailVerified) r = await syncNotion(store, u, nick || u.nickname || "", !!nick);
+    if (nick || (r && r.ok && r.verified && r.vip !== u.approved)) u = await store.refreshUser() || u;
+    if (!u.approved) { set(roleKey, "member"); set(doneKey, ""); return; } // 之後再升級會重新恭喜一次
+    set(roleKey, "vip");
+    if (!get(doneKey)) { set(doneKey, "1"); vipWelcome(u.nickname || u.name, undefined, before === "member" || !!(r && r.upgraded)); }
   } catch (e) { console.warn("歡迎流程：", e); }
   finally { busy = false; }
 }
 
-// 還沒是 VIP 的人，一天最多再比對一次（Edward 之後才把他的 Email 補進 Notion 也接得到）
+// 每次打開網站都跟 Notion 對一次（Edward 在 Notion 改「Blog 身份」就生效）；一般會員隔 1 分鐘、VIP 隔 10 分鐘才再問
 async function syncNotion(store, u, nickname, force) {
   if (!CFG.notionSync) return null;
   const key = "eb-sync:" + u.uid;
-  if (!force && Date.now() - Number(get(key) || 0) < 864e5) return null;
+  if (!force && Date.now() - Number(get(key) || 0) < (u.approved ? 6e5 : 6e4)) return null;
   const idToken = await store.getIdToken();
   if (!idToken) return null;
   // 用純文字送出，瀏覽器才不會先發 Apps Script 收不了的預檢請求
@@ -68,13 +71,13 @@ function askNickname(u) {
 }
 
 // VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261202185919 的 vipWelcome 選一款）
-export function vipWelcome(name, style = CFG.vipWelcome || "a") {
+export function vipWelcome(name, style = CFG.vipWelcome || "a", upgraded = false) {
   const d = document.createElement("dialog"); d.className = "vipw vipw-" + style;
   const dust = Array.from({ length: 36 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 30) / 10}s;--s:${4 + (i * 7) % 7}px;--t:${3 + (i * 11) % 20 / 10}s"></i>`).join("");
   d.innerHTML = `<div class="vipw-dust" aria-hidden="true">${dust}</div>
     <div class="vipw-curtain l" aria-hidden="true"></div><div class="vipw-curtain r" aria-hidden="true"></div>
     <div class="vipw-card" tabindex="-1" autofocus><div class="vipw-k">VIP MEMBER</div><div class="vipw-crown" aria-hidden="true">♛</div>
-      <h2>歡迎 VIP 貴賓</h2><p class="vipw-name">${esc(name)}</p><p class="vipw-sub">專屬內容已經為你打開</p>
+      <h2>${upgraded ? "恭喜你<br>升級為 VIP 會員" : "歡迎 VIP 貴賓"}</h2><p class="vipw-name">${esc(name)}</p><p class="vipw-sub">${upgraded ? "升級完成，專屬內容已經解鎖" : "專屬內容已經為你打開"}</p>
       <a class="vipw-go" href="member.html">進入 VIP 專區</a><button type="button" class="vipw-x">先逛逛</button></div>`;
   const close = () => { d.close(); d.remove(); };
   d.querySelector(".vipw-x").onclick = close;
