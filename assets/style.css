@@ -822,7 +822,10 @@ body.resizing { cursor: col-resize; user-select: none; }
 .prose .cs-body > :first-child { margin-top: 0; }
 .prose .cs-body > :last-child { margin-bottom: 0; }
 /* 標準凸排：標籤固定在左欄，換行的字對齊在標籤右邊 */
-.prose .cs-body .hang { display: grid; grid-template-columns: var(--lw, 6em) minmax(0, 1fr); column-gap: .3em; margin: .3em 0; }
+/* 「標籤：內容」：放得下就同一行；內容太長放不下，就整段換到下一行（標籤自己一行） */
+.prose .cs-body .hang { display: flex; flex-wrap: wrap; column-gap: 0; margin: .3em 0; }
+.prose .cs-body .hang .hk { flex: none; }
+.prose .cs-body .hang .hv { flex: 0 1 auto; min-width: 0; }
 .prose .cs-body .hang .hk { color: var(--ink); }
 .prose .cs-body .hline { margin: .3em 0; }
 /* 名稱｜值：名稱在左、值靠右用紅字；※ 開頭＝底部小字 */
