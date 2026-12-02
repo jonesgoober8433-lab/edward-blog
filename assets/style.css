@@ -823,7 +823,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .prose .cs-body > :last-child { margin-bottom: 0; }
 /* 標準凸排：標籤固定在左欄，換行的字對齊在標籤右邊 */
 /* 「標籤：內容」：放得下就同一行；內容太長放不下，就整段換到下一行（標籤自己一行） */
-.prose .cs-body .hang { display: flex; flex-wrap: wrap; column-gap: .3em; margin: .3em 0; }
+.prose .cs-body .hang { display: flex; flex-wrap: wrap; column-gap: 0; margin: .3em 0; }
 .prose .cs-body .hang .hk { flex: none; }
 .prose .cs-body .hang .hv { flex: 0 1 auto; min-width: 0; }
 .prose .cs-body .hang .hk { color: var(--ink); }
