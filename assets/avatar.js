@@ -26,7 +26,7 @@ function openDialog(store, u) {
     <div class="ava-links">${u.avatar ? `<button type="button" class="nick-later ava-del">移除照片</button>` : ""}<button type="button" class="nick-later ava-close">關閉</button></div>`;
   const $ = s => d.querySelector(s), say = (t, c = "") => { $(".msg").className = "msg " + c; $(".msg").textContent = t; };
   const close = () => { d.close(); d.remove(); };
-  let picked = null;
+  let picked = null, crop = null;
   $(".ava-close").onclick = close;
   d.addEventListener("close", () => d.remove());
   $(".ava-pick").onclick = () => $("input").click();
@@ -36,7 +36,7 @@ function openDialog(store, u) {
     say("");
     try {
       picked = await shrink(file);
-      $(".ava-view").innerHTML = `<img src="${picked.small}" alt="預覽">`;
+      crop = await cropper($(".ava-view"), picked.full);
       $(".ava-save").hidden = false; $(".ava-pick").textContent = "重選"; $(".ava-pick").classList.add("ghost");
     } catch (err) { say("這個檔案讀不出來，請換一張 JPG 或 PNG。", "bad"); }
   };
@@ -53,7 +53,7 @@ function openDialog(store, u) {
     $(".ava-save").hidden = true;
     say(u.emailVerified ? "會員卡已更新；傳給 Edward 沒有成功，晚點再換一次就好。" : "會員卡已更新；Email 驗證後再換一次，Edward 才收得到。", "bad");
   };
-  $(".ava-save").onclick = () => picked && apply(picked.small, picked.full);
+  $(".ava-save").onclick = () => crop && apply(crop(), picked.full);
   $(".ava-del")?.addEventListener("click", () => apply("", ""));
   document.body.append(d); d.showModal();
 }
@@ -67,21 +67,64 @@ async function sendToNotion(store, u, full) {
   return !!(r.ok && r.photo);
 }
 
-// 在瀏覽器裡先縮小：full 保留原比例（給 Notion），small 裁成正方形（給圓圈）
+// 裁切框：拖曳移動、滑桿／雙指／滾輪縮放，圓框裡看到的就是會員卡上的樣子。回傳一個「取出裁好的小圖」的函式
+async function cropper(view, src) {
+  const img = new Image(); img.src = src; await img.decode();
+  const w = img.naturalWidth, h = img.naturalHeight, max = Math.max(1, Math.min(4, Math.min(w, h) / 160));
+  img.alt = "預覽"; img.draggable = false;
+  view.className = "ava-view cropping"; view.tabIndex = 0; view.setAttribute("aria-label", "拖曳或用方向鍵移動照片");
+  view.replaceChildren(img);
+  let tools = view.parentNode.querySelector(".ava-tools");
+  if (!tools) {
+    tools = document.createElement("div"); tools.className = "ava-tools";
+    tools.innerHTML = `<label>縮放 <input type="range" min="1" step="0.01"></label><p class="stamp">拖曳照片調整位置</p>`;
+    view.after(tools);
+  }
+  const slider = tools.querySelector("input"); slider.max = max; slider.value = 1; slider.disabled = max === 1;
+  const V = view.clientWidth, base = V / Math.min(w, h);
+  let z = 1, x = (V - w * base) / 2, y = (V - h * base) / 4; // 直式照片預設往上取一點，比較不會切到頭
+  const paint = () => {
+    const s = base * z;
+    x = Math.min(0, Math.max(V - w * s, x)); y = Math.min(0, Math.max(V - h * s, y)); // 不讓圓框裡露出空白
+    img.style.width = w * s + "px"; img.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  const zoom = (next, cx = V / 2, cy = V / 2) => {
+    next = Math.min(max, Math.max(1, next));
+    x = cx - (cx - x) * next / z; y = cy - (cy - y) * next / z; z = next; slider.value = z; paint();
+  };
+  const pts = new Map();
+  const middle = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  const at = e => { const r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  view.onpointerdown = e => { e.preventDefault(); try { view.setPointerCapture(e.pointerId); } catch (err) { } pts.set(e.pointerId, at(e)); };
+  view.onpointermove = e => {
+    const old = pts.get(e.pointerId); if (!old) return;
+    if (pts.size === 1) { const p = at(e); x += p.x - old.x; y += p.y - old.y; pts.set(e.pointerId, p); paint(); return; }
+    const a = middle(); pts.set(e.pointerId, at(e)); const b = middle();
+    x += b.x - a.x; y += b.y - a.y; zoom(z * (a.d ? b.d / a.d : 1), b.x, b.y);
+  };
+  view.onpointerup = view.onpointercancel = e => pts.delete(e.pointerId);
+  view.onwheel = e => { e.preventDefault(); const p = at(e); zoom(z * Math.exp(-e.deltaY / 300), p.x, p.y); };
+  view.onkeydown = e => {
+    const step = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+    if (step) { e.preventDefault(); x += step[0]; y += step[1]; paint(); }
+  };
+  slider.oninput = () => zoom(Number(slider.value));
+  paint();
+  return () => {
+    const s = base * z, c = document.createElement("canvas"); c.width = c.height = 320;
+    c.getContext("2d").drawImage(img, -x / s, -y / s, V / s, V / s, 0, 0, 320, 320);
+    return c.toDataURL("image/jpeg", .85);
+  };
+}
+
+// 在瀏覽器裡先縮小成最長邊 1200（保留原比例，給 Notion；圓圈的小圖由裁切框取出）
 async function shrink(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image(); img.src = url; await img.decode();
-    const w = img.naturalWidth, h = img.naturalHeight;
-    const draw = (sx, sy, sw, sh, dw, dh, q) => {
-      const c = document.createElement("canvas"); c.width = dw; c.height = dh;
-      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, dw, dh); g.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
-      return c.toDataURL("image/jpeg", q);
-    };
-    const k = Math.min(1, 1200 / Math.max(w, h)), side = Math.min(w, h);
-    return {
-      full: draw(0, 0, w, h, Math.round(w * k), Math.round(h * k), .85),
-      small: draw((w - side) / 2, (h - side) / 4, side, side, 320, 320, .82), // 直式照片往上取一點，比較不會切到頭
-    };
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return { full: c.toDataURL("image/jpeg", .85) };
   } finally { URL.revokeObjectURL(url); }
 }
