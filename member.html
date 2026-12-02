@@ -16,10 +16,17 @@
 <main><div class="wrap narrow" style="padding:32px 16px 48px" id="box"><div class="empty">載入中…</div></div></main>
 <script type="module">
 import { store } from "./assets/store.js?v=20261202150501";
-import { header, footer, esc, fmtDate } from "./assets/ui.js?v=20261202150501";
+import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261202150501";
 const CFG = window.BLOG_CONFIG;
 header("member"); footer();
 const box = document.getElementById("box");
+// 標題在語意處斷行：有指定斷法就照指定（ui.js 的 TITLE_BREAKS）；沒有的話在第一個「：」換行（主標／副標）
+function vipTitle(p) {
+  const h = cardTitle(p);
+  if (h.includes('class="tl"') || !(p.title || "").includes("：")) return h;
+  const i = p.title.indexOf("：");
+  return `<span class="tl">${esc(p.title.slice(0, i + 1))}</span><span class="tl">${esc(p.title.slice(i + 1))}</span>`;
+}
 store.onAuth(async u => {
   if (!u) {
     box.innerHTML = `<div class="paywall"><h2 style="margin-top:0">VIP 會員專區</h2>
@@ -45,9 +52,9 @@ store.onAuth(async u => {
       ${CFG.bookingUrl ? `<p style="margin:12px 0 0"><a class="btn gold sm member-book" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約一對一諮詢</a></p>` : ""}
     </div>
     <div class="panel"><h2>VIP 文章（${posts.length}）</h2>
-      ${posts.length ? posts.map(p => `<div class="tpl"><div><span class="tag">${esc(p.category || "")}</span><br>
-        <a href="post.html?id=${encodeURIComponent(p.id)}"><b>${esc(p.title)}</b></a><br><span class="stamp">發布 ${fmtDate(p.publishedAt || p.createdAt)}</span></div>
-        <a class="btn ghost sm" href="post.html?id=${encodeURIComponent(p.id)}">閱讀</a></div>`).join("")
+      ${posts.length ? posts.map(p => `<div class="vip-item"><span class="tag">${esc(p.category || "")}</span>
+        <a class="vt" href="post.html?id=${encodeURIComponent(p.id)}">${vipTitle(p)}</a>
+        <div class="vf"><span class="stamp">發布 ${fmtDate(p.publishedAt || p.createdAt)}</span><a class="btn ghost sm" href="post.html?id=${encodeURIComponent(p.id)}">閱讀</a></div></div>`).join("")
         : `<p class="stamp">VIP 文章準備中，敬請期待。</p>`}
     </div>`;
 });

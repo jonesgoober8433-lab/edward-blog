@@ -847,3 +847,19 @@ body.resizing { cursor: col-resize; user-select: none; }
 /* 文章裡用後台紅色（#B23B3B）標的重點，在深色模式自動換成亮一點的紅，不然看不清楚 */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prose span[style*="B23B3B" i] { color: #FF7B7B !important; } }
 :root[data-theme="dark"] .prose span[style*="B23B3B" i] { color: #FF7B7B !important; }
+
+/* VIP 專區文章列表：標題照指定位置斷行；日期和「閱讀」同一列，按鈕不直排；手機左右留白縮小 */
+.vip-item { padding: 14px 0; border-bottom: 1px solid var(--ln); }
+.vip-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.vip-item .vt { display: block; margin: 4px 0 6px; font-weight: 700; line-height: 1.6; text-wrap: balance; }
+.vip-item .vt .tl, .vip-item .vt .tv { display: block; }
+.vip-item .vt .tv-mb { display: none; }
+.vip-item .vf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vip-item .vf .stamp { margin: 0; }
+.vip-item .vf .btn { flex: none; white-space: nowrap; }
+@media (max-width: 600px) {
+  .vip-item .vt .tv-pc { display: none; }
+  .vip-item .vt .tv-mb { display: block; }
+  body #box.wrap { padding-left: 10px !important; padding-right: 10px !important; }
+  #box .panel { padding-left: 16px; padding-right: 16px; }
+}
