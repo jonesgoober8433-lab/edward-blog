@@ -143,6 +143,7 @@
           <button class="btn ghost sm" data-cmd="insertOrderedList">編號</button>
           <button class="btn ghost sm" data-cmd="link">連結</button>
           <button class="btn ghost sm" id="vCards" type="button" title="插入左右滑動的卡片，把資訊放進每張卡片">輪播</button>
+          <button class="btn ghost sm" id="vAddCard" type="button" title="在游標所在的輪播裡新增一張卡片">＋卡片</button>
           <label class="btn gold sm" title="也可以直接 Command＋V 貼上，或從照片 App 拖進來">🖼 上傳圖片<input type="file" id="pickImg2" accept="image/*,video/*" multiple hidden></label>
           <button class="btn ghost sm" data-media-lib type="button">📚 照片庫</button>
           <button class="btn ghost sm" data-video type="button">🎬 YouTube</button>
@@ -655,6 +656,20 @@ function start() {
   });
   document.querySelectorAll("[data-media-lib]").forEach(b => b.onclick = () => media.openLib());
   $("pickImg2").addEventListener("change", e => { media.upload(e.target.files); e.target.value = ""; });
+  $("vAddCard").onclick = () => {
+    restore();
+    const sel = getSelection(), an = sel && sel.anchorNode, el = an && (an.nodeType === 1 ? an : an.parentElement);
+    let box = el && el.closest ? el.closest("#visual .cards") : null;
+    if (!box) { const all = $("visual").querySelectorAll(".cards"); box = all[all.length - 1]; }
+    if (!box) return toast("先按「輪播」插入一組輪播，再新增卡片", true);
+    const track = box.querySelector(".cards-track"), n = track.children.length + 1, nums = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+    const tmp = document.createElement("div");
+    tmp.innerHTML = md(`:::cards\n=== 卡片${nums[n] || n}\n標籤：內容\n:::`, { embed: false });
+    const sec = tmp.querySelector(".cs"); if (!sec) return;
+    track.append(sec); dirty = true; syncAllCards($("visual"));
+    sec.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    setTimeout(() => syncCards(box), 450);
+  };
   $("vCards").onclick = () => { vis.focus(); exec("insertHTML", md(CARDS_TPL, { embed: false }) + "<p><br></p>"); syncAllCards($("visual")); };
   document.querySelectorAll("[data-video]").forEach(b => b.onclick = () => { $("vidUrl").value = ""; $("vidTitle").value = ""; $("dlgVideo").showModal(); $("vidUrl").focus(); });
   $("vidOk").onclick = async () => {
