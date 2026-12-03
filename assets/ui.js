@@ -1,6 +1,6 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261202212350";
-import { mountOnboard } from "./onboard.js?v=20261202212350";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261203090725";
+import { mountOnboard } from "./onboard.js?v=20261203090725";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -26,7 +26,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261202212350 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261203090725 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -172,7 +172,7 @@ export function header(active = "") {
     if (u?.isAdmin) links.push(["admin.html", "後台", active === "badmin" ? "badmin" : "admin"]);
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");
     const account = !authReady ? ""
-      : u ? `<span class="who" title="${esc(u.email)}">${esc(u.nickname || u.name)}</span><button class="btn ghost sm" id="logout">登出</button>`
+      : u ? `<${CFG.membersEnabled ? 'a href="member.html"' : "span"} class="acct" title="${esc(u.email)}">${esc(u.nickname || u.name)}</${CFG.membersEnabled ? "a" : "span"}><button class="btn ghost sm" id="logout">登出</button>`
       : (MODE === "demo" && !LOCAL ? "" : `<a class="btn sm" href="login.html">登入</a>`);
     const book = CFG.bookingUrl ? `<a class="btn gold sm book-glow" href="${esc(CFG.bookingUrl)}">預約諮詢</a>` : "";
     el.querySelector("#hdrTools").innerHTML = book + themeBtn() + account;
@@ -215,7 +215,7 @@ function drawViewBar(u) {
 // 會員放了照片：右下角有一個自己的圓形頭像一路跟著（手機、平板、電腦都有），點一下回會員頁
 function drawMe(u) {
   let a = document.getElementById("meFab");
-  const src = u?.avatar || "";
+  const src = (!isBackstage && u?.avatar) || ""; // 後台不放，免得擋到編輯按鈕
   document.body.classList.toggle("has-me", !!src);
   if (!src) { a?.remove(); return; }
   if (!a) { a = document.createElement("a"); a.id = "meFab"; a.className = "me-fab"; a.href = "member.html"; a.innerHTML = `<img alt="">`; document.body.append(a); }

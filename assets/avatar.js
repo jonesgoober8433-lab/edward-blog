@@ -6,7 +6,6 @@ const letter = u => esc([...(u.nickname || u.name || "V").trim()][0]?.toUpperCas
 const face = u => u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : letter(u);
 
 export function crestHTML(u) {
-  if (u.isAdmin) return `<div class="vx-crest" aria-hidden="true">${letter(u)}</div>`;
   return `<button type="button" class="vx-crest edit" id="crest" aria-label="${u.avatar ? "更換照片" : "放一張照片"}">${face(u)}<span class="vx-pen" aria-hidden="true">✎</span></button>`;
 }
 
@@ -18,7 +17,7 @@ function openDialog(store, u) {
   const d = document.createElement("dialog"); d.className = "pending-dlg ava-dlg";
   d.innerHTML = `<h2>我的照片</h2>
     <div class="ava-view">${face(u)}</div>
-    <p class="stamp">照片會顯示在你的會員卡，<br>也會放進 Edward 的客戶資料。<br>不放也沒關係。</p>
+    <p class="stamp">${u.isAdmin ? "照片會顯示在你的會員卡<br>和網站右下角。" : "照片會顯示在你的會員卡，<br>也會放進 Edward 的客戶資料。<br>不放也沒關係。"}</p>
     <input type="file" accept="image/*" hidden>
     <button type="button" class="btn ava-pick">${u.avatar ? "換一張" : "選照片"}</button>
     <button type="button" class="btn ava-save" hidden>用這張</button>
@@ -42,7 +41,7 @@ function openDialog(store, u) {
     } catch (err) { say("這個檔案讀不出來，請換一張 JPG 或 PNG。", "bad"); }
   };
   const apply = async (small, full) => {
-    if (store.current()?.isAdmin) return say("身分預覽中，不會真的存照片。", "bad");
+    if (store.current()?.isAdmin && !u.isAdmin) return say("身分預覽中，不會真的存照片。", "bad");
     d.querySelectorAll("button").forEach(b => b.disabled = true); say("處理中…");
     try { await store.setAvatar(small); }
     catch (err) { d.querySelectorAll("button").forEach(b => b.disabled = false); return say("沒有存成功，請再試一次。", "bad"); }
@@ -50,7 +49,7 @@ function openDialog(store, u) {
     try { sent = await sendToNotion(store, u, full); } catch (err) { console.warn("照片同步：", err); }
     await store.refreshUser();
     d.querySelectorAll("button").forEach(b => b.disabled = false);
-    if (sent || !CFG.notionSync) return close();
+    if (sent || !CFG.notionSync || u.isAdmin) return close();
     $(".ava-save").hidden = true;
     say(u.emailVerified ? "會員卡已更新；傳給 Edward 沒有成功，晚點再換一次就好。" : "會員卡已更新；Email 驗證後再換一次，Edward 才收得到。", "bad");
   };
@@ -60,7 +59,7 @@ function openDialog(store, u) {
 }
 
 async function sendToNotion(store, u, full) {
-  if (!CFG.notionSync || !u.emailVerified) return false;
+  if (!CFG.notionSync || !u.emailVerified || u.isAdmin) return false; // 管理員自己的照片不用進客戶資料
   const idToken = await store.getIdToken();
   if (!idToken) return false;
   const body = full ? { idToken, action: "photo", image: full.split(",")[1] } : { idToken, action: "removePhoto" };
