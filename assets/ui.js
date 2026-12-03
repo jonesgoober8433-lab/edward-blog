@@ -172,7 +172,7 @@ export function header(active = "") {
     if (u?.isAdmin) links.push(["admin.html", "後台", active === "badmin" ? "badmin" : "admin"]);
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");
     const account = !authReady ? ""
-      : u ? `<span class="who" title="${esc(u.email)}">${esc(u.nickname || u.name)}</span><button class="btn ghost sm" id="logout">登出</button>`
+      : u ? `<${CFG.membersEnabled ? 'a href="member.html"' : "span"} class="acct" title="${esc(u.email)}">${esc(u.nickname || u.name)}</${CFG.membersEnabled ? "a" : "span"}><button class="btn ghost sm" id="logout">登出</button>`
       : (MODE === "demo" && !LOCAL ? "" : `<a class="btn sm" href="login.html">登入</a>`);
     const book = CFG.bookingUrl ? `<a class="btn gold sm book-glow" href="${esc(CFG.bookingUrl)}">預約諮詢</a>` : "";
     el.querySelector("#hdrTools").innerHTML = book + themeBtn() + account;
@@ -215,7 +215,7 @@ function drawViewBar(u) {
 // 會員放了照片：右下角有一個自己的圓形頭像一路跟著（手機、平板、電腦都有），點一下回會員頁
 function drawMe(u) {
   let a = document.getElementById("meFab");
-  const src = u?.avatar || "";
+  const src = (!isBackstage && u?.avatar) || ""; // 後台不放，免得擋到編輯按鈕
   document.body.classList.toggle("has-me", !!src);
   if (!src) { a?.remove(); return; }
   if (!a) { a = document.createElement("a"); a.id = "meFab"; a.className = "me-fab"; a.href = "member.html"; a.innerHTML = `<img alt="">`; document.body.append(a); }

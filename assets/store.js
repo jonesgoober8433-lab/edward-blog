@@ -165,6 +165,8 @@ async function firebaseStore() {
     let isAdmin = false, m = null;
     try { const r = await fs.getDoc(fs.doc(db, "roles", u.uid)); isAdmin = !!(r.exists() && r.data().admin); } catch (e) { }
     if (!isAdmin) try { const r = await fs.getDoc(fs.doc(db, "members", u.uid)); m = r.exists() ? r.data() : null; } catch (e) { }
+    // 管理員沒有會員資料，頭貼另外放在 settings（放進 members 會混進後台會員名單）
+    else try { const r = await fs.getDoc(fs.doc(db, "settings", "avatar-" + u.uid)); m = r.exists() ? r.data() : null; } catch (e) { }
     // 客戶點過驗證信後，下次登入時把「已驗證」記到會員資料（Edward 後台看得到）
     if (!isAdmin && m && !m.emailVerified) {
       try { await u.reload(); } catch (e) { }
@@ -245,7 +247,11 @@ async function firebaseStore() {
     async getIdToken() { return auth.currentUser ? auth.currentUser.getIdToken(true) : ""; },
     async setAvatar(avatar) {
       const raw = auth.currentUser; if (!raw) return;
-      try { await fs.updateDoc(fs.doc(db, "members", raw.uid), { avatar, avatarAt: Date.now() }); } catch (e) { throw err(e); }
+      const data = { avatar, avatarAt: Date.now() };
+      try {
+        if (user?.isAdmin) await fs.setDoc(fs.doc(db, "settings", "avatar-" + raw.uid), data);
+        else await fs.updateDoc(fs.doc(db, "members", raw.uid), data);
+      } catch (e) { throw err(e); }
     },
     async refreshUser() { user = await toUser(auth.currentUser); emitAuth(); return user; },
     async resetPassword(email) { try { await authM.sendPasswordResetEmail(auth, email.trim()); } catch (e) { throw err(e); } },
