@@ -9,18 +9,18 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
 <link rel="preconnect" href="https://firestore.googleapis.com">
-<link rel="stylesheet" href="assets/style.css?v=20261203090725">
-<script src="config.js?v=20261203090725"></script>
-<script defer src="assets/vendor/marked.min.js?v=20261203090725"></script>
-<script defer src="assets/vendor/purify.min.js?v=20261203090725"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261204010117">
+<script src="config.js?v=20261204010117"></script>
+<script defer src="assets/vendor/marked.min.js?v=20261204010117"></script>
+<script defer src="assets/vendor/purify.min.js?v=20261204010117"></script>
 </head>
 <body>
 <main><article class="wrap narrow article" id="art"><div class="empty">載入中…</div></article></main>
 <script>window.__ebDeferFirebase = true;</script>
 <script type="module">
-import { store, isLive } from "./assets/store.js?v=20261203090725";
-import { header, footer } from "./assets/ui.js?v=20261203090725";
-import { renderArticle } from "./assets/article.js?v=20261203090725";
+import { store, isLive, viewAs } from "./assets/store.js?v=20261204010117";
+import { header, footer } from "./assets/ui.js?v=20261204010117";
+import { renderArticle } from "./assets/article.js?v=20261204010117";
 const CFG = window.BLOG_CONFIG;
 const id = new URLSearchParams(location.search).get("id");
 const art = document.getElementById("art");
@@ -61,6 +61,28 @@ function paint(p, user) {
   if (!p) { art.innerHTML = `<div class="empty">找不到這篇文章，可能已下架。<br><a href="index.html">回文章列表</a></div>`; return; }
   document.title = `${p.title}｜${CFG.siteName}`;
   renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null });
+  armRead(user);
+}
+// 讀完：滑到文章結尾且至少停留 8 秒，或這篇在前景開滿 45 秒。點開就離開不會記。
+let readArmed = false;
+function armRead(user) {
+  if (readArmed || !user || !id || viewAs()) return;
+  readArmed = true;
+  const started = Date.now();
+  let endSeen = false, done = false;
+  const sentinel = document.createElement("div");
+  sentinel.setAttribute("aria-hidden", "true");
+  sentinel.style.cssText = "height:1px;margin-top:-1px";
+  art.append(sentinel);
+  const finish = () => { if (done) return; done = true; obs.disconnect(); clearInterval(timer); store.markRead(id).catch(() => {}); };
+  const tryMark = () => {
+    if (document.visibilityState === "hidden") return;
+    const waited = Date.now() - started;
+    if ((endSeen && waited >= 8000) || waited >= 45000) finish();
+  };
+  const obs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { endSeen = true; tryMark(); } }, { rootMargin: "0px 0px -8% 0px" });
+  obs.observe(sentinel);
+  const timer = setInterval(tryMark, 1000);
 }
 function needsPrivate(u, post) {
   return !!(u && (u.isAdmin || u.approved) && (!post || post.locked));
