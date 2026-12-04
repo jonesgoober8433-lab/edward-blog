@@ -80,6 +80,12 @@ window.BLOG_CONFIG = {
   });
 })();
 
+// 預約按鈕點擊紀錄：預約頁跟 Blog 同一個網域，GA4 不會自動算成「外連點擊」，所以自己記。
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href*="/edward-consult"]');
+  if (a && window.gtag) gtag("event", "booking_click", { from_page: location.pathname });
+}, true);
+
 // 流量統計（GA4）：只在正式網址、讀者看的頁面啟用；後台與預覽頁不算。不傳姓名、Email 給 Google。
 (() => {
   const id = window.BLOG_CONFIG.gaId;

@@ -5,13 +5,21 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><meta name="theme-color" content="#FFFAF0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Edward 的 Blog｜投資理財・退休傳承・社會保險</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edward 的 Blog">
+<meta property="og:url" content="https://jonesgoober8433-lab.github.io/edward-blog/">
+<meta property="og:title" content="Edward 的 Blog｜投資理財・退休傳承・社會保險">
+<meta property="og:description" content="財務顧問 Edward 用白話整理投資理財、退休傳承與社會保險。">
+<meta property="og:image" content="https://jonesgoober8433-lab.github.io/edward-blog/assets/brand/og-blog.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="財務顧問 Edward 用白話整理投資理財、退休傳承與社會保險。">
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261204174105">
-<script src="config.js?v=20261204174105"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261204180203">
+<script src="config.js?v=20261204180203"></script>
 </head>
 <body>
 <main>
@@ -36,11 +44,11 @@
   </div>
 </main>
 <script type="module">
-import { store, MODE } from "./assets/store.js?v=20261204174105";
-import { readPublicCache } from "./assets/postcache.js?v=20261204174105";
-import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261204174105";
-import { mountMarket } from "./assets/market.js?v=20261204174105";
-import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261204174105";
+import { store, MODE } from "./assets/store.js?v=20261204180203";
+import { readPublicCache } from "./assets/postcache.js?v=20261204180203";
+import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261204180203";
+import { mountMarket } from "./assets/market.js?v=20261204180203";
+import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261204180203";
 const startCharts = mountMarket(document.getElementById("mkt"));
 function showBrief() {
   loadIndex().then(latestVisible).then(b => {
