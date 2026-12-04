@@ -1,8 +1,14 @@
 """防呆：把今天（台灣時間）早報的 market 換成 latest.json 的最新收盤。
 GitHub 免費排程常延遲或跳過，雲端早報 09:00 可能讀到舊數字；
 早報一推上來就會觸發收盤工作流程，抓完新數字後由這支程式補進今天的早報。"""
-import json, os, datetime
+import json, os, sys, datetime, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 指數收盤雙來源核對（Edward 個人早報用）；失敗只印訊息，不影響下面的補數字
+try:
+    subprocess.run([sys.executable, os.path.join(ROOT, "briefs", "tools", "verify_close.py"), "--write"], timeout=240, check=True)
+except Exception as e:
+    print("雙來源核對失敗：", e)
+sys.stdout.flush()
 tw = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
 day = tw.strftime("%Y-%m-%d")
 p = os.path.join(ROOT, "briefs", "data", f"{day}.json")
