@@ -85,19 +85,21 @@ window.BLOG_CONFIG = {
   const id = window.BLOG_CONFIG.gaId;
   if (!id || location.hostname !== "jonesgoober8433-lab.github.io") return;
   if (/\/(admin|brief-admin|preview|themes|darkthemes)(\.html)?$/.test(location.pathname)) return;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
-  gtag("js", new Date());
-  const send = () => gtag("config", id);
-  // 文章頁的標題要等內容載入才換好，換好（最多等 5 秒）再記這次瀏覽，報表才看得出是哪一篇
+  // gtag.js 一載入就會自己送出瀏覽紀錄，所以要等文章標題出現後才載入它。
+  const start = () => {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag("js", new Date());
+    gtag("config", id);
+    const s = document.createElement("script");
+    s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.append(s);
+  };
   if (/\/post(\.html)?$/.test(location.pathname)) {
-    let first = null, n = 0;
+    const first = document.title;
+    let n = 0;
     const t = setInterval(() => {
-      if (first === null) first = document.title;
-      if (document.title !== first || ++n >= 25) { clearInterval(t); send(); }
+      if (document.title !== first || ++n >= 40) { clearInterval(t); start(); }
     }, 200);
-  } else send();
-  const s = document.createElement("script");
-  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-  document.head.append(s);
+  } else start();
 })();
