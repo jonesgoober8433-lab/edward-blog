@@ -17,6 +17,8 @@ window.BLOG_CONFIG = {
   tagline: "投資理財・退休傳承・社會保險，用白話把錢的事講清楚",
   author: "Edward",
   authorTitle: "保經事業部負責人｜CFC 財務教練",
+  // Google Analytics 4 評估 ID（本來就會公開在網頁裡）；留空＝不統計
+  gaId: "G-JKVLCH8CC8",
   // 預約諮詢按鈕要連到哪裡（LINE、Google 表單等），留空就不顯示
   bookingUrl: "https://jonesgoober8433-lab.github.io/edward-consult/",
   bookingNote: "免費 15-20 分鐘財務現況評估",
@@ -76,4 +78,26 @@ window.BLOG_CONFIG = {
     document.documentElement.dataset.theme = sys();
     window.dispatchEvent(new CustomEvent("eb-theme", { detail: sys() }));
   });
+})();
+
+// 流量統計（GA4）：只在正式網址、讀者看的頁面啟用；後台與預覽頁不算。不傳姓名、Email 給 Google。
+(() => {
+  const id = window.BLOG_CONFIG.gaId;
+  if (!id || location.hostname !== "jonesgoober8433-lab.github.io") return;
+  if (/\/(admin|brief-admin|preview|themes|darkthemes)(\.html)?$/.test(location.pathname)) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  const send = () => gtag("config", id);
+  // 文章頁的標題要等內容載入才換好，換好（最多等 5 秒）再記這次瀏覽，報表才看得出是哪一篇
+  if (/\/post(\.html)?$/.test(location.pathname)) {
+    let first = null, n = 0;
+    const t = setInterval(() => {
+      if (first === null) first = document.title;
+      if (document.title !== first || ++n >= 25) { clearInterval(t); send(); }
+    }, 200);
+  } else send();
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+  document.head.append(s);
 })();

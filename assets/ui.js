@@ -1,6 +1,6 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261204010117";
-import { mountOnboard } from "./onboard.js?v=20261204010117";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261204173134";
+import { mountOnboard } from "./onboard.js?v=20261204173134";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -26,7 +26,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261204010117 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261204173134 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -247,7 +247,8 @@ export function footer() {
   f.className = "site-footer";
   f.innerHTML = `<div class="wrap f-grid">
     <div class="f-left"><b>${esc(CFG.siteName)}</b><p>${esc(CFG.tagline || "")}</p>
-      <p class="fine">文章內容為一般性資訊分享，不構成個別投資或保險建議；數字與法規以主管機關最新公告為準。</p></div>
+      <p class="fine">文章內容為一般性資訊分享，不構成個別投資或保險建議；數字與法規以主管機關最新公告為準。</p>
+      ${CFG.gaId ? `<p class="fine">本站使用 Google Analytics 統計瀏覽情況（會使用 Cookie），不會把你的姓名或 Email 傳給它。</p>` : ""}</div>
     ${CFG.bookingUrl ? `<div class="booking"><a class="btn gold" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約諮詢</a><small>${esc(CFG.bookingNote || "")}</small></div>` : ""}
   </div>`;
   document.body.append(f);
