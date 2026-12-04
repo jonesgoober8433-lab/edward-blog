@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261203090725">
-<script src="config.js?v=20261203090725"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261204010117">
+<script src="config.js?v=20261204010117"></script>
 </head>
 <body>
 <main><div class="wrap narrow" style="padding:32px 16px 48px" id="box"><div class="empty">載入中…</div></div></main>
 <script type="module">
-import { crestHTML, bindCrest } from "./assets/avatar.js?v=20261203090725";
-import { store } from "./assets/store.js?v=20261203090725";
-import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261203090725";
+import { crestHTML, bindCrest } from "./assets/avatar.js?v=20261204010117";
+import { store } from "./assets/store.js?v=20261204010117";
+import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261204010117";
 const CFG = window.BLOG_CONFIG;
 header("member"); footer();
 const box = document.getElementById("box");
@@ -27,6 +27,47 @@ function vipTitle(p) {
   if (h.includes('class="tl"') || !(p.title || "").includes("：")) return h;
   const i = p.title.indexOf("：");
   return `<span class="tl">${esc(p.title.slice(0, i + 1))}</span><span class="tl">${esc(p.title.slice(i + 1))}</span>`;
+}
+function accountHtml(u) {
+  const providers = u.providers || [];
+  const hasGoogle = providers.includes("google.com");
+  const canUnlink = hasGoogle && providers.length > 1;
+  const different = hasGoogle && u.googleEmail && u.email && u.googleEmail.toLowerCase() !== String(u.email).toLowerCase();
+  return `<div class="panel"><h2>登入方式</h2>
+    <p class="stamp" style="margin:0">Email：${esc(u.email || "—")}${providers.includes("password") ? "（可以用密碼登入）" : ""}</p>
+    ${hasGoogle ? `<p class="stamp">已連結 Google：${esc(u.googleEmail || "已連結")}${different ? "。這個 Gmail 和上面的 Email 不同也沒關係，還是同一個帳號，VIP 與 Notion 客戶身分不會拆開。" : ""}</p>` : `<p class="stamp">還沒連結 Google。連結之後，用 Gmail 或原本的密碼都會進入這個帳號。</p>`}
+    <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap">
+      ${hasGoogle ? "" : `<button type="button" class="btn sm" id="linkGoogle">連結 Google 帳號</button>`}
+      ${canUnlink ? `<button type="button" class="btn ghost sm" id="unlinkGoogle">解除 Google 連結</button>` : ""}
+    </p>
+    <p class="msg" id="linkMsg"></p></div>`;
+}
+function bindAccount() {
+  document.getElementById("linkGoogle")?.addEventListener("click", async e => {
+    const msg = document.getElementById("linkMsg");
+    e.target.disabled = true; msg.className = "msg"; msg.textContent = "處理中…";
+    try { await store.linkGoogle(); }
+    catch (err) { msg.className = "msg bad"; msg.textContent = err.message; e.target.disabled = false; }
+  });
+  document.getElementById("unlinkGoogle")?.addEventListener("click", async e => {
+    if (!confirm("要解除 Google 連結嗎？密碼登入還在，VIP 身分也不會變。")) return;
+    const msg = document.getElementById("linkMsg");
+    e.target.disabled = true; msg.className = "msg"; msg.textContent = "處理中…";
+    try { await store.unlinkGoogle(); }
+    catch (err) { msg.className = "msg bad"; msg.textContent = err.message; e.target.disabled = false; }
+  });
+}
+async function readHtml() {
+  let map = {}; try { map = await store.getReads(); } catch (e) { }
+  const all = await store.listPosts().catch(() => []);
+  const items = Object.entries(map || {}).map(([id, at]) => ({ id, at: +at || 0, title: (all.find(p => p.id === id) || {}).title || "（文章已下架）" })).filter(x => x.at).sort((a, b) => b.at - a.at);
+  return `<div class="panel"><h2>讀過的文章（${items.length}）</h2>
+    ${items.length ? items.map(p => `<div class="tpl"><div><b>${esc(p.title)}</b><br><span class="stamp">${fmtDate(p.at)}</span></div><a class="btn ghost sm" href="post.html?id=${encodeURIComponent(p.id)}">再看一次</a></div>`).join("") : `<p class="stamp" style="margin:0">還沒有。滑到文章結尾並停留一下，或在文章頁停留一陣子，就會記在這裡。只有你自己看得到。</p>`}
+  </div>`;
+}
+async function addMine(u) {
+  box.insertAdjacentHTML("beforeend", accountHtml(u) + await readHtml());
+  bindAccount();
 }
 store.onAuth(async u => {
   if (!u) {
@@ -44,6 +85,7 @@ store.onAuth(async u => {
          <p class="stamp">開通後這一頁會自動更新。</p>
          <a class="btn" href="brief.html">看今天的早報</a></div>`;
     document.getElementById("resend")?.addEventListener("click", async e => { e.target.disabled = true; try { await store.resendVerification(); e.target.textContent = "已重寄 ✓"; } catch (err) { e.target.textContent = "太頻繁了，請稍後再試"; } });
+    await addMine(u);
     return;
   }
   const posts = (await store.listPosts()).filter(p => p.visibility === "members");
@@ -65,6 +107,7 @@ store.onAuth(async u => {
       <a class="vx-item vx-feat" href="${href(feat)}">${meta(feat)}<span class="vx-t">${vipTitle(feat)}</span><span class="vx-go">閱讀全文 →</span></a>` : `<h2 class="vx-sec">會員典藏</h2><p class="stamp" style="text-align:center">VIP 文章準備中，敬請期待。</p>`}
     ${rest.length ? `<h2 class="vx-sec">會員典藏</h2>` + rest.map((p, i) => `<a class="vx-item vx-row" href="${href(p)}"><span class="vx-no" aria-hidden="true">${roman(i + 1)}</span><span class="vx-body">${meta(p)}<span class="vx-t">${vipTitle(p)}</span></span></a>`).join("") : ""}`;
   bindCrest(store, u);
+  await addMine(u);
 });
 </script>
 </body>

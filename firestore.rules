@@ -6,6 +6,7 @@ rules_version = '2';
 //   templates（模板）        → 只有管理員
 //   members（會員資料）      → 自己看自己、管理員看全部
 //   roles（誰是管理員）      → 只能自己讀自己；只能從 Firebase 主控台手動設定，網站改不了
+//   reads（讀過的文章）      → 只有本人能讀寫，管理員也看不到
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -66,6 +67,13 @@ service cloud.firestore {
     match /roles/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
+    }
+    match /reads/{uid} {            // 讀過哪些文章：只有本人能讀寫，管理員也看不到
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['posts'])
+        && request.resource.data.posts is map;
+      allow delete: if false;
     }
   }
 }

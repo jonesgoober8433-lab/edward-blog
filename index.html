@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261203090725">
-<script src="config.js?v=20261203090725"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261204010117">
+<script src="config.js?v=20261204010117"></script>
 </head>
 <body>
 <main>
@@ -36,11 +36,11 @@
   </div>
 </main>
 <script type="module">
-import { store, MODE } from "./assets/store.js?v=20261203090725";
-import { readPublicCache } from "./assets/postcache.js?v=20261203090725";
-import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261203090725";
-import { mountMarket } from "./assets/market.js?v=20261203090725";
-import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261203090725";
+import { store, MODE } from "./assets/store.js?v=20261204010117";
+import { readPublicCache } from "./assets/postcache.js?v=20261204010117";
+import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261204010117";
+import { mountMarket } from "./assets/market.js?v=20261204010117";
+import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261204010117";
 const startCharts = mountMarket(document.getElementById("mkt"));
 function showBrief() {
   loadIndex().then(latestVisible).then(b => {
@@ -61,7 +61,7 @@ document.getElementById("siteName").textContent = CFG.siteName;
   document.getElementById("tagline").innerHTML = rest.length ? `${esc(t1)}<span class="tg-c">，</span><br class="tg-br">${esc(rest.join("，"))}` : esc(t1);
 }
 
-let posts = [], cat = "全部", texts = {};
+let posts = [], cat = "全部", texts = {}, reads = null;
 let loadGen = 0, paintedSig = null, sorting = false, isAdmin = false, sideStarted = false;
 const q = document.getElementById("q");
 q.value = new URLSearchParams(location.search).get("q") || "";
@@ -146,6 +146,7 @@ function render() {
         <div class="meta">
           ${p.pinned ? `<span class="badge pin">置頂</span>` : ""}
           ${p.visibility === "members" ? `<span class="badge lock">VIP</span>` : ""}
+          ${reads && reads[p.id] ? `<span class="badge">已讀</span>` : ""}
           <span>發布 ${fmtDate(p.publishedAt || p.createdAt)}</span>
           ${p.updatedAt && p.updatedAt - (p.publishedAt || 0) > 864e5 ? `<span>更新 ${fmtDate(p.updatedAt)}</span>` : ""}
         </div>
@@ -202,7 +203,12 @@ gridEl.addEventListener("dragover", e => {
 });
 // 文章清單自己載，不要等登入。onAuth 若連發兩次，也不要再把清單抓一遍。
 load();
-store.onAuth(u => { isAdmin = !!u?.isAdmin; sortBtn.hidden = !isAdmin || sorting; sortFab.hidden = !isAdmin || sorting; });
+store.onAuth(async u => {
+  isAdmin = !!u?.isAdmin; sortBtn.hidden = !isAdmin || sorting; sortFab.hidden = !isAdmin || sorting;
+  if (!u) { if (reads) { reads = null; if (!sorting) render(); } return; }
+  try { reads = await store.getReads(); } catch (e) { reads = {}; }
+  if (!sorting && reads && Object.keys(reads).some(id => posts.some(p => p.id === id))) render();
+});
 </script>
 </body>
 </html>

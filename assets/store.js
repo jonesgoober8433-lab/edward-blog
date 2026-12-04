@@ -5,7 +5,7 @@
 // 正式模式另外把「公開已上線清單」寫進 eb-public-posts-v1（見 postcache.js）。
 // 草稿、排程、文章內文不會進那個快取，避免共用裝置把管理員畫面漏給下一個人。
 
-import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261203090725";
+import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261204010117";
 
 const CFG = window.BLOG_CONFIG || {};
 export const MODE = CFG.firebase ? "firebase" : "demo";
@@ -43,7 +43,7 @@ function demoStore() {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("edward-blog:" + s));
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { avatar: u.avatar || "", nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved" } : null; };
+  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { avatar: u.avatar || "", nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved", providers: u.google ? ["password", "google.com"] : ["password"], googleEmail: u.googleEmail || "" } : null; };
   const emit = () => listeners.forEach(fn => fn(me()));
 
   return {
@@ -69,6 +69,14 @@ function demoStore() {
     async resetPassword() { throw new Error("示範模式沒有寄信功能；正式模式會寄重設密碼信"); },
     async resendVerification() { },
     async signInGoogle() { throw new Error("示範模式沒有 Google 登入"); },
+    async linkGoogle() { throw new Error("示範模式沒有 Google 登入"); },
+    async unlinkGoogle() { throw new Error("示範模式沒有 Google 登入"); },
+    async getReads() { const u = me(); return (u && db.reads?.[u.uid]) || {}; },
+    async markRead(id) {
+      const u = me(); if (!u || !id || typeof viewAs === "function" && viewAs()) return;
+      db.reads ||= {}; db.reads[u.uid] ||= {};
+      if (!db.reads[u.uid][id]) { db.reads[u.uid][id] = Date.now(); save(); }
+    },
     async setNickname(nickname) { const u = db.users.find(u => u.uid === db.session); if (u) { u.nickname = nickname; save(); } },
     async getIdToken() { return ""; },
     async setAvatar(avatar) { const u = db.users.find(u => u.uid === db.session); if (u) { u.avatar = avatar; save(); } },
@@ -173,11 +181,13 @@ async function firebaseStore() {
       if (u.emailVerified) { try { await fs.updateDoc(fs.doc(db, "members", u.uid), { emailVerified: true }); m.emailVerified = true; } catch (e) { } }
     }
     const status = isAdmin ? "approved" : (m?.status || "pending");
-    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", avatar: String(m?.avatar || "").startsWith("data:image/jpeg;base64,") ? m.avatar : "", avatarAt: m?.avatarAt || 0, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified };
+    const providers = (u.providerData || []).map(p => p.providerId);
+    const google = (u.providerData || []).find(p => p.providerId === "google.com");
+    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", avatar: String(m?.avatar || "").startsWith("data:image/jpeg;base64,") ? m.avatar : "", avatarAt: m?.avatarAt || 0, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified, providers, googleEmail: google?.email || "" };
   }
   // 登入狀態確定後只通知一次。以前 ready() 跟 forEach 各叫一次，文章頁會把同一篇抓兩遍。
   let authGen = 0, authSettled = false, lastAuthKey;
-  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || "", u.avatarAt || 0].join("|") : "";
+  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || "", u.avatarAt || 0, (u.providers || []).join(","), u.googleEmail || ""].join("|") : "";
   function emitAuth() {
     const key = authKey(user);
     if (authSettled && key === lastAuthKey) return;
@@ -195,7 +205,7 @@ async function firebaseStore() {
   });
 
   const err = e => {
-    const m = { "auth/popup-closed-by-user": "Google 登入視窗關掉了，再按一次就可以", "auth/cancelled-popup-request": "Google 登入視窗關掉了，再按一次就可以", "auth/popup-blocked": "瀏覽器擋住了登入視窗，請允許彈出視窗後再按一次", "auth/operation-not-allowed": "Google 登入還沒開啟，請先用 Email 登入", "auth/unauthorized-domain": "Google 登入還沒設定好，請先用 Email 登入", "auth/invalid-credential": "Email 或密碼不對", "auth/wrong-password": "Email 或密碼不對", "auth/user-not-found": "Email 或密碼不對", "auth/email-already-in-use": "這個 Email 已經註冊過了", "auth/weak-password": "密碼至少 6 個字", "auth/invalid-email": "Email 格式不對", "auth/too-many-requests": "嘗試太多次，請稍後再試", "permission-denied": "沒有權限" };
+    const m = { "auth/popup-closed-by-user": "Google 登入視窗關掉了，再按一次就可以", "auth/cancelled-popup-request": "Google 登入視窗關掉了，再按一次就可以", "auth/popup-blocked": "瀏覽器擋住了登入視窗，請允許彈出視窗後再按一次", "auth/operation-not-allowed": "Google 登入還沒開啟，請先用 Email 登入", "auth/unauthorized-domain": "Google 登入還沒設定好，請先用 Email 登入", "auth/invalid-credential": "Email 或密碼不對", "auth/wrong-password": "Email 或密碼不對", "auth/user-not-found": "Email 或密碼不對", "auth/email-already-in-use": "這個 Email 已經註冊過了", "auth/account-exists-with-different-credential": "這個 Email 已經用密碼註冊過了。請先用 Email 登入，再到會員頁按「連結 Google 帳號」，兩個方式會進入同一個帳號。", "auth/credential-already-in-use": "這個 Google 帳號已經屬於另一位會員，不能再連結。", "auth/weak-password": "密碼至少 6 個字", "auth/invalid-email": "Email 格式不對", "auth/too-many-requests": "嘗試太多次，請稍後再試", "permission-denied": "沒有權限" };
     return new Error(m[e.code] || e.message);
   };
 
@@ -235,6 +245,42 @@ async function firebaseStore() {
         }
         user = await toUser(c.user); emitAuth(); return { ...user, isNew };
       } catch (e) { throw err(e); }
+    },
+    // 已用 Email 註冊的人，把 Google 接到同一個 uid。會員資料、VIP、Notion 比對都還是這個人。
+    async linkGoogle() {
+      const raw = auth.currentUser; if (!raw) throw new Error("請先登入");
+      if ((raw.providerData || []).some(p => p.providerId === "google.com")) throw new Error("已經連結過 Google 了");
+      const provider = new authM.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        const c = await authM.linkWithPopup(raw, provider);
+        user = await toUser(c.user); emitAuth(); return user;
+      } catch (e) { throw err(e); }
+    },
+    async unlinkGoogle() {
+      const raw = auth.currentUser; if (!raw) throw new Error("請先登入");
+      const ids = (raw.providerData || []).map(p => p.providerId);
+      if (!ids.includes("google.com")) return user;
+      if (ids.length < 2) throw new Error("至少要留一種登入方式，不能解除最後一個");
+      try { await authM.unlink(raw, "google.com"); user = await toUser(auth.currentUser); emitAuth(); return user; }
+      catch (e) { throw err(e); }
+    },
+    async getReads() {
+      const raw = auth.currentUser; if (!raw) return {};
+      try {
+        const s = await fs.getDoc(fs.doc(db, "reads", raw.uid));
+        const posts = s.exists() ? s.data().posts : null;
+        return posts && typeof posts === "object" ? posts : {};
+      } catch (e) { return {}; }
+    },
+    async markRead(id) {
+      const raw = auth.currentUser; if (!raw || !id || /[./]/.test(id) || viewAs()) return;
+      const ref = fs.doc(db, "reads", raw.uid), ts = Date.now();
+      try { await fs.updateDoc(ref, { [`posts.${id}`]: ts }); }
+      catch (e) {
+        if (e.code !== "not-found") return;
+        try { await fs.setDoc(ref, { posts: { [id]: ts } }); } catch (e2) { }
+      }
     },
     async setNickname(nickname) {
       const raw = auth.currentUser; if (!raw) return;
@@ -343,7 +389,7 @@ async function fbReady() {
   return _fbReal;
 }
 if (MODE === "firebase" && !deferFirebase) bootFirebase();
-const FB_METHODS = ["signInGoogle", "setNickname", "setAvatar", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
+const FB_METHODS = ["signInGoogle", "linkGoogle", "unlinkGoogle", "getReads", "markRead", "setNickname", "setAvatar", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
 function firebaseFacade() {
   const queued = [];
   const call = name => async (...args) => (await fbReady())[name](...args);
