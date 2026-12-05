@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-05T12:41+08:00",
+ "updatedAt": "2026-12-05T15:55+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,7 +50,7 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 50760.8
+     "close": 50760.79
     },
     {
      "name": "CNBC",
@@ -60,8 +60,8 @@
    ],
    "errors": [],
    "date": "2026-12-04",
-   "close": 50760.8,
-   "chg": -396.07,
+   "close": 50760.79,
+   "chg": -396.08,
    "pct": -0.77
   },
   {
