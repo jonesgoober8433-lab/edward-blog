@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { tldrOf, faqOf } from "./geo-parse.mjs";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -81,7 +82,8 @@ function page(p) {
   const url = `${BASE}p/${encodeURIComponent(p.id)}.html`;
   const html = toHtml(p.body);
   const text = plain(html);
-  const desc = (p.summary || text).replace(/\s+/g, " ").slice(0, 150);
+  const tldr = tldrOf(p.body), faq = faqOf(p.body);
+  const desc = (tldr || p.summary || text).replace(/\s+/g, " ").slice(0, 150);
   const img = abs(p.cover) || OG_DEFAULT;
   const ld = [{
     "@context": "https://schema.org", "@type": "Article",
@@ -92,7 +94,10 @@ function page(p) {
     author: { "@type": "Person", name: AUTHOR, jobTitle: AUTHOR_TITLE, url: BASE + "about.html" },
     publisher: { "@type": "Person", name: AUTHOR, url: BASE },
     isPartOf: { "@type": "Blog", name: SITE, url: BASE },
-  }, {
+  }, ...(faq.length ? [{
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  }] : []), {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [{ "@type": "ListItem", position: 1, name: SITE, item: BASE }, ...(p.category ? [{ "@type": "ListItem", position: 2, name: p.category, item: BASE + "?cat=" + encodeURIComponent(p.category) }] : []), { "@type": "ListItem", position: p.category ? 3 : 2, name: p.title, item: url }],
   }];
@@ -129,7 +134,7 @@ if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAg
 <div style="margin-top:14px">${p.category ? `<span class="tag">${esc(p.category)}</span>` : ""}</div>
 <h1>${esc(p.title)}</h1>
 <div class="dates"><span>✍️ ${esc(AUTHOR)}（${esc(AUTHOR_TITLE)}）</span><span>發布：<time datetime="${ymd(p.publishedAt)}">${ymd(p.publishedAt)}</time></span><span>最後更新：<time datetime="${ymd(p.updatedAt)}">${ymd(p.updatedAt)}</time></span></div>
-${p.summary ? `<p class="prose"><strong>${esc(p.summary)}</strong></p>` : ""}
+${tldr ? `<p class="prose"><strong>一句話答案：</strong>${esc(tldr)}</p>` : p.summary ? `<p class="prose"><strong>${esc(p.summary)}</strong></p>` : ""}
 <div class="prose">${html}</div>
 ${p.tags.length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => "#" + esc(t)).join("　")}</p>` : ""}
 <p class="stamp" style="margin-top:28px">本文由 ${esc(AUTHOR)}（${esc(AUTHOR_TITLE)}）撰寫，內容為一般性財務教育，不構成個別投資建議。<a href="../about.html">認識 ${esc(AUTHOR)}</a></p>
@@ -142,7 +147,7 @@ ${p.tags.length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.ma
 function llmsTxt(posts) {
   const by = new Map();
   for (const p of posts) { const k = p.category || "其他"; if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
-  const line = p => `- [${p.title}](${BASE}p/${encodeURIComponent(p.id)}.html)（${ymd(p.publishedAt)}）：${(p.summary || "").replace(/\s+/g, " ").slice(0, 120)}`;
+  const line = p => `- [${p.title}](${BASE}p/${encodeURIComponent(p.id)}.html)（${ymd(p.publishedAt)}）：${(tldrOf(p.body) || p.summary || "").replace(/\s+/g, " ").slice(0, 120)}`;
   return `# ${SITE}
 
 > ${TAGLINE}
