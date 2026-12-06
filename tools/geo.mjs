@@ -125,7 +125,7 @@ function page(p) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <script>
 // 真人用互動版（登入、勾選清單、預約按鈕都在那邊）；爬蟲與關掉 JS 的人留在這份純文字版。網址加 ?static 可停留在這頁。
-if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent) && !/[?&]static/.test(location.search)) location.replace(${JSON.stringify(app)} + location.hash);
+if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent) && !/[?&]static/.test(location.search)) location.replace(${JSON.stringify(app)} + "&r=" + encodeURIComponent(document.referrer.split("/")[2] || "") + location.hash);
 </script>
 </head>
 <body>

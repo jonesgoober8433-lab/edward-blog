@@ -34,6 +34,7 @@
 import { store, isLive, viewAs } from "./assets/store.js?v=20261206201841";
 import { header, footer } from "./assets/ui.js?v=20261206201841";
 import { renderArticle } from "./assets/article.js?v=20261206201841";
+import { startPv } from "./assets/pv.js?v=20261206201841";
 const CFG = window.BLOG_CONFIG;
 const id = new URLSearchParams(location.search).get("id");
 const art = document.getElementById("art");
@@ -78,8 +79,13 @@ function paint(p, user) {
   document.title = `${p.title}｜${CFG.siteName}`;
   renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null, authPending });
   armRead(user);
+  if (!pvStarted && p.status === "published" && !viewAs()) {
+    pvStarted = true;
+    startPv(id, { art, locked: () => !!(painted && painted.locked), isAdmin: () => authUser === undefined ? (signedHint() ? undefined : false) : !!(authUser && authUser.isAdmin) });
+  }
 }
 // 讀完：滑到文章結尾且至少停留 8 秒，或這篇在前景開滿 45 秒。點開就離開不會記。
+let pvStarted = false;
 let readArmed = false;
 function armRead(user) {
   if (readArmed || !user || !id || viewAs()) return;
