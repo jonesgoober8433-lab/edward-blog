@@ -1,0 +1,26 @@
+# 每天自動更新「給 AI 與搜尋引擎看的靜態文章頁」、sitemap.xml、llms.txt
+# （後台發布新文章後，最慢隔天就會被 AI 讀到；想馬上更新：Actions → GEO 靜態頁 → Run workflow）
+name: GEO 靜態頁
+on:
+  schedule:
+    - cron: "23 22 * * *"   # 台灣 06:23
+    - cron: "41 3 * * *"    # 台灣 11:41（早報上線後）
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  geo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node tools/geo.mjs
+      - name: 存回 repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add p sitemap.xml llms.txt
+          git diff --cached --quiet || git commit -m "GEO 靜態頁更新 $(TZ=Asia/Taipei date +%F)"
+          git pull --rebase origin main && git push
