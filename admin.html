@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261206201841">
-<script src="config.js?v=20261206201841"></script>
-<script src="assets/vendor/marked.min.js?v=20261206201841"></script>
-<script src="assets/vendor/purify.min.js?v=20261206201841"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261206234908">
+<script src="config.js?v=20261206234908"></script>
+<script src="assets/vendor/marked.min.js?v=20261206234908"></script>
+<script src="assets/vendor/purify.min.js?v=20261206234908"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -23,7 +23,7 @@
   <div class="admin">
     <aside class="side panel">
       <div class="fold" data-fold="list">
-      <div class="side-head"><h2 style="margin:0"><button type="button" class="fold-btn" aria-expanded="true">文章排序</button></h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
+      <div class="side-head"><h2 style="margin:0"><button type="button" class="fold-btn" aria-expanded="true">文章排序</button></h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openDash" title="Blog 狀況總覽：AI 可見度、閱讀資料">📊 儀表板</button><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
       <div class="fold-body">
       <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）<br>「置頂」永遠排最前面</p>
       <input id="filter" type="search" placeholder="找文章…" style="margin-bottom:8px">
@@ -196,6 +196,13 @@
     </div>
     <div class="dv-stage" id="dvStage"><div class="dv-device" id="dvDevice"><iframe id="dvFrame" title="裝置預覽" src="about:blank"></iframe></div></div>
   </aside>
+  <dialog id="dlgDash" style="max-width:1000px;width:min(1000px,96vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><h2 style="margin:0">📊 Blog 儀表板</h2><p class="stamp" style="margin:2px 0 0">讓 AI 讀得到、讀者看得到：這裡看目前狀況。閱讀資料從儀表板上線那天才開始累積。</p></div>
+      <button class="btn ghost sm" data-close>關閉</button>
+    </div>
+    <div id="dashBody" style="margin-top:12px"><p class="stamp">載入中…</p></div>
+  </dialog>
   <dialog id="dlgBoard" style="max-width:1100px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div><h2 style="margin:0">📂 文章分類：公開 ／ VIP</h2><p class="stamp" style="margin:2px 0 0">把文章拖到另一邊就立刻生效（手機請按卡片上的「移到 →」）。</p></div>
@@ -258,11 +265,11 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261206201841";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261206201841";
-import { tidyLines } from "./assets/tidy.js?v=20261206201841";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261206201841";
-import { initMedia } from "./assets/media.js?v=20261206201841";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261206234908";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261206234908";
+import { tidyLines } from "./assets/tidy.js?v=20261206234908";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261206234908";
+import { initMedia } from "./assets/media.js?v=20261206234908";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -826,6 +833,56 @@ ${currentMd()}`, "已複製給 AI 審閱 ✓（貼給 ChatGPT／Gemini／Claude 
   root.addEventListener("input", () => { clearTimeout(dvTimer); dvTimer = setTimeout(pushPreview, 500); });
   new MutationObserver(() => { clearTimeout(dvTimer); dvTimer = setTimeout(pushPreview, 600); }).observe($("visual"), { childList: true, subtree: true, characterData: true, attributes: true });
   window.__ebPushPreview = pushPreview;
+
+  // ---------- 儀表板（階段一：AI 可見度＋閱讀資料收集狀態） ----------
+  $("openDash").onclick = () => { $("dlgDash").showModal(); drawDash(); };
+  async function drawDash() {
+    const box = $("dashBody"); box.innerHTML = `<p class="stamp">載入中…（要逐篇檢查，約幾秒）</p>`;
+    const now = Date.now();
+    const pub = posts.filter(p => p.status === "published" && (!p.publishedAt || p.publishedAt <= now));
+    const pubOpen = pub.filter(p => p.visibility !== "members");
+    let opt = []; try { opt = await (await fetch("import/optimized.json", { cache: "no-store" })).json(); } catch (e) { }
+    const pending = new Set(opt.filter(o => { const p = posts.find(x => x.id === o.id); return p && (p.optRev || 0) < (o.rev || 1); }).map(o => o.id));
+    // 逐篇：有沒有「一句話答案＋常見問題」、有沒有 AI 讀得到的靜態頁
+    const info = {};
+    await Promise.all(pubOpen.map(async p => {
+      const [b, st] = await Promise.all([
+        store.getPost(p.id).catch(() => null),
+        fetch("p/" + encodeURIComponent(p.id) + ".html", { method: "HEAD", cache: "no-store" }).then(r => r.ok).catch(() => false),
+      ]);
+      const body = b?.body || "";
+      info[p.id] = { faq: /^## 常見問題/m.test(body), tldr: /一句話答案/.test(body), page: st };
+    }));
+    // 閱讀紀錄
+    let pv = null, pvErr = "";
+    try { pv = await store.listDocs("pv"); } catch (e) { pvErr = String(e.message || e); }
+    const views = {};
+    (pv || []).forEach(x => { views[x.post] = (views[x.post] || 0) + 1; });
+    const days = (pv || []).map(x => x.day).filter(Boolean).sort();
+    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const nFaq = pubOpen.filter(p => info[p.id]?.faq && info[p.id]?.tldr).length;
+    const nPage = pubOpen.filter(p => info[p.id]?.page).length;
+    const card = (n, t, sub, warn) => `<div style="flex:1;min-width:150px;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;${warn ? "border-color:var(--bad)" : ""}"><div style="font-size:26px;font-weight:700">${n}</div><div>${t}</div><div class="stamp">${sub || ""}</div></div>`;
+    const pvCard = pv === null
+      ? card("⚠️", "閱讀資料還沒開始收", "Firestore 規則還沒發布 pv 這一段（" + esc(pvErr.slice(0, 60)) + "）", true)
+      : card(pv.length, "筆閱讀紀錄", pv.length ? `從 ${days[0]} 開始，今天 ${(pv || []).filter(x => x.day === today).length} 筆` : "規則已通；還沒有讀者造訪，或剛上線");
+    const rows = pub.map(p => {
+      const i = info[p.id], vip = p.visibility === "members";
+      return `<tr><td>${esc(p.title)}</td><td>${vip ? '<span class="badge lock">VIP</span>' : "公開"}</td><td>${p.publishedAt ? new Date(p.publishedAt + 8 * 3600e3).toISOString().slice(0, 10) : ""}</td>
+        <td>${vip ? "—" : i?.page ? "✅" : "❌"}</td><td>${vip ? "—" : i?.faq && i?.tldr ? "✅" : pending.has(p.id) ? "⏳ 待你審核" : "—"}</td><td style="text-align:right">${pv === null ? "—" : views[p.id] || 0}</td></tr>`;
+    }).join("");
+    box.innerHTML = `
+      <h3 style="margin:0 0 8px">🤖 AI 看得懂嗎（GEO）</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${card(pubOpen.length, "篇公開文章", `另有 ${pub.length - pubOpen.length} 篇 VIP（不給 AI）`)}
+        ${card(nPage + "/" + pubOpen.length, "有 AI 讀得到的靜態頁", nPage < pubOpen.length ? "沒有的最慢隔天排程補齊" : "", nPage < pubOpen.length)}
+        ${card(nFaq + "/" + pubOpen.length, "有一句話答案＋常見問題", pending.size ? `另有 ${pending.size} 篇等你到「✨ 優化版待你審核」套用` : "")}
+      </div>
+      <h3 style="margin:16px 0 8px">👀 閱讀資料收集</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${pvCard}${card("階段二", "秒數、滑到哪掉人、來源", "累積約 7～14 天資料後加上")}</div>
+      <h3 style="margin:16px 0 8px">📄 文章清單</h3>
+      <div style="overflow:auto;max-height:46vh"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left"><th>標題</th><th>可見度</th><th>發布</th><th>靜態頁</th><th>答案＋FAQ</th><th style="text-align:right">閱讀數</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
 
   // ---------- 優化版審核 ----------
   let optList = [];
