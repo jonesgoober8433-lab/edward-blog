@@ -17,6 +17,8 @@ window.BLOG_CONFIG = {
   tagline: "投資理財・退休傳承・社會保險，用白話把錢的事講清楚",
   author: "Edward",
   authorTitle: "保經事業部負責人｜CFC 財務教練",
+  // 每篇文章結尾的固定提醒（可自行修改文字）
+  disclaimer: "本文為一般性的財務教育與資訊整理，不構成個別的投資、保險或稅務建議。實際做法請依個人狀況，並以各商品條款與官方公告為準。",
   // Google Analytics 4 評估 ID（本來就會公開在網頁裡）；留空＝不統計
   gaId: "G-JKVLCH8CC8",
   // 預約諮詢按鈕要連到哪裡（LINE、Google 表單等），留空就不顯示

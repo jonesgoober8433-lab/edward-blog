@@ -2,6 +2,7 @@
 import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261206234908";
 import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261206234908";
 import { mountFillForm } from "./fillform.js?v=20261206234908";
+import { pickRelated } from "../tools/related.mjs";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
 const ICON_ARROW = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
@@ -13,7 +14,8 @@ export function titleHtml(t) {
   return m ? `<span class="t-main">${esc(m[1])}</span><span class="t-sub">${esc(m[2])}</span>` : esc(t);
 }
 
-export function renderArticle(art, p, { CFG, next = null, loginNext = "", user = null, authPending = false } = {}) {
+export function renderArticle(art, p, { CFG, next = null, loginNext = "", user = null, authPending = false, all = [] } = {}) {
+  const related = pickRelated(p, all);
   art.innerHTML = `
     <a href="index.html" class="stamp">← 回文章列表</a>
     <div style="margin-top:14px"><span class="tag">${esc(p.category || "")}</span>
@@ -41,6 +43,8 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
          <a class="btn" href="login.html?next=${encodeURIComponent(loginNext)}&apply=1">免費註冊</a>　<a class="btn ghost" href="login.html?next=${encodeURIComponent(loginNext)}">會員登入</a>`}</div>`
       : `<div class="prose" id="prose">${md(p.body)}</div>`}
     ${(p.tags || []).length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => `<a href="index.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("　")}</p>` : ""}
+    ${related.length ? `<section class="related"><h2>延伸閱讀</h2><ul>${related.map(r => `<li><a href="post.html?id=${encodeURIComponent(r.id)}"><b>${esc(r.title)}</b>${r.summary ? `<span>${esc(r.summary)}</span>` : ""}</a></li>`).join("")}</ul></section>` : ""}
+    <aside class="author-box"><img src="images/about/edward.jpg" alt="${esc(CFG.author)}" width="64" height="64" loading="lazy"><div><b>${esc(CFG.author)}</b><span>${esc(CFG.authorTitle || "")}</span><p>${esc(CFG.tagline || "")}　<a href="about.html">認識 ${esc(CFG.author)} →</a></p>${CFG.disclaimer ? `<small>${esc(CFG.disclaimer)}</small>` : ""}</div></aside>
     ${CFG.bookingUrl ? `<div class="cta"><div><b>想知道自己的情況怎麼規劃？</b><br><span style="opacity:.85">跟錢有關的問題，都可以找我！${esc(CFG.bookingNote || "")}。</span></div><a class="btn" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約諮詢</a></div>` : ""}
     ${next ? `<a class="nextpost" href="post.html?id=${encodeURIComponent(next.id)}">
         <span class="np-txt"><small>下一篇文章</small><b>${esc(next.title)}</b></span>

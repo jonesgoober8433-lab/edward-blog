@@ -77,7 +77,7 @@ function paint(p, user) {
   paintKey = key;
   if (!p) { art.innerHTML = `<div class="empty">找不到這篇文章，可能已下架。<br><a href="index.html">回文章列表</a></div>`; return; }
   document.title = `${p.title}｜${CFG.siteName}`;
-  renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null, authPending });
+  renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null, authPending, all: live });
   armRead(user);
   if (!pvStarted && p.status === "published" && !viewAs()) {
     pvStarted = true;
