@@ -173,7 +173,7 @@ export function header(active = "") {
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");
     const account = !authReady ? ""
       : u ? `<${CFG.membersEnabled ? 'a href="member.html"' : "span"} class="acct" title="${esc(u.email)}">${esc(u.nickname || u.name)}</${CFG.membersEnabled ? "a" : "span"}><button class="btn ghost sm" id="logout">登出</button>`
-      : (MODE === "demo" && !LOCAL ? "" : `<a class="btn sm" href="login.html">登入</a>`);
+      : (MODE === "demo" && !LOCAL ? "" : `<a class="btn sm" href="login.html${loginBack()}">登入</a>`);
     const book = CFG.bookingUrl ? `<a class="btn gold sm book-glow" href="${esc(CFG.bookingUrl)}">預約諮詢</a>` : "";
     el.querySelector("#hdrTools").innerHTML = book + themeBtn() + account;
     el.querySelector("#themeBtn").onclick = toggleTheme;
@@ -210,6 +210,13 @@ function drawViewBar(u) {
   bar.className = "viewas" + (v ? " on" : "");
   bar.innerHTML = `<span>${v ? "👁 預覽中" : "👁 檢視身分"}</span><select aria-label="用哪一種身分看網站">${VIEWS.map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
   bar.querySelector("select").onchange = e => switchView(e.target.value);
+}
+
+// 右上角「登入」帶著目前這一頁，登入完直接回來（在登入頁本身、後台頁不帶）
+function loginBack() {
+  const page = location.pathname.split("/").pop() || "index.html";
+  if (/^(login|admin|brief-admin|notify|preview)(\.html)?$/.test(page)) return "";
+  return "?next=" + encodeURIComponent(page + location.search);
 }
 
 // 會員放了照片：右下角有一個自己的圓形頭像一路跟著（手機、平板、電腦都有），點一下回會員頁

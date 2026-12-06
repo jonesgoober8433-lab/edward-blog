@@ -69,7 +69,9 @@ async function addMine(u) {
   box.insertAdjacentHTML("beforeend", accountHtml(u) + await readHtml());
   bindAccount();
 }
+let poll = 0;
 store.onAuth(async u => {
+  clearInterval(poll);
   if (!u) {
     box.innerHTML = `<div class="paywall"><h2 style="margin-top:0">VIP 會員專區</h2>
       <p>VIP 文章是 Edward 客戶的專屬內容：<br>可以直接照著做的方法、工具和獨家整理。</p>
@@ -86,6 +88,8 @@ store.onAuth(async u => {
          <a class="btn" href="brief.html">看今天的早報</a></div>`;
     document.getElementById("resend")?.addEventListener("click", async e => { e.target.disabled = true; try { await store.resendVerification(); e.target.textContent = "已重寄 ✓"; } catch (err) { e.target.textContent = "太頻繁了，請稍後再試"; } });
     await addMine(u);
+    // 說了「開通後會自動更新」就要真的會：每 30 秒問一次，Edward 設成 VIP 就換成 VIP 畫面
+    poll = setInterval(() => { if (!document.hidden) store.refreshUser().catch(() => { }); }, 30000);
     return;
   }
   const posts = (await store.listPosts()).filter(p => p.visibility === "members");

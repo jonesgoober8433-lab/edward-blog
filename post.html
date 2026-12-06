@@ -55,6 +55,7 @@ function markdownReady() {
     }, 16);
   });
 }
+function signedHint() { try { return !!localStorage.getItem("eb-signed"); } catch (e) { return false; } }
 function paint(p, user) {
   painted = p;
   const live = list.filter(x => isLive(x));
@@ -62,12 +63,14 @@ function paint(p, user) {
   const next = p && live.length > 1 ? live[(i + 1) % live.length] : null;
   const nextId = next && next.id !== p.id ? next.id : "";
   const userKey = user ? [user.uid, user.isAdmin ? 1 : 0, user.approved ? 1 : 0, user.status || ""].join("|") : "";
-  const key = (p ? [p.id, p.updatedAt || 0, p.locked ? 1 : 0, p.body ? p.body.length : 0, p.status, p.visibility].join("|") : "none") + "#" + userKey + "#" + nextId;
+  // 這台裝置登入過、但 Firebase 還在確認身分：先顯示「正在確認」，不要閃出「免費註冊」
+  const authPending = user === undefined && !!p && !!p.locked && signedHint();
+  const key = (authPending ? "wait#" : "") + (p ? [p.id, p.updatedAt || 0, p.locked ? 1 : 0, p.body ? p.body.length : 0, p.status, p.visibility].join("|") : "none") + "#" + userKey + "#" + nextId;
   if (key === paintKey) return;
   paintKey = key;
   if (!p) { art.innerHTML = `<div class="empty">找不到這篇文章，可能已下架。<br><a href="index.html">回文章列表</a></div>`; return; }
   document.title = `${p.title}｜${CFG.siteName}`;
-  renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null });
+  renderArticle(art, p, { CFG, next: nextId ? next : null, loginNext, user: user || null, authPending });
   armRead(user);
 }
 // 讀完：滑到文章結尾且至少停留 8 秒，或這篇在前景開滿 45 秒。點開就離開不會記。
@@ -135,8 +138,10 @@ async function loadFast() {
   if (fastState === "hit") {
     await markdownReady();
     if (my !== epoch) return;
-    paint(p, authUser || null);
+    paint(p, authUser);
     if (authUser && needsPrivate(authUser, p)) refetch(authUser);
+    // 8 秒還沒確定身分（網路太慢）就別一直卡在「正在確認」
+    setTimeout(() => { if (authUser === undefined && painted && painted.locked) { authUser = null; paint(painted, null); } }, 8000);
     return;
   }
   if (authUser && needsPrivate(authUser, null)) { refetch(authUser); return; }

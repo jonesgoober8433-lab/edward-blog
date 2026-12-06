@@ -13,7 +13,7 @@ export function titleHtml(t) {
   return m ? `<span class="t-main">${esc(m[1])}</span><span class="t-sub">${esc(m[2])}</span>` : esc(t);
 }
 
-export function renderArticle(art, p, { CFG, next = null, loginNext = "", user = null } = {}) {
+export function renderArticle(art, p, { CFG, next = null, loginNext = "", user = null, authPending = false } = {}) {
   art.innerHTML = `
     <a href="index.html" class="stamp">← 回文章列表</a>
     <div style="margin-top:14px"><span class="tag">${esc(p.category || "")}</span>
@@ -29,7 +29,12 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     ${p.cover && !(p.body || "").includes(p.cover) ? `<img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:14px;margin-bottom:20px">` : ""}
     ${p.locked
       ? `<p class="prose">${esc(p.summary || "")}</p>
-         <div class="paywall">${user && !user.approved
+         <div class="paywall">${authPending
+           ? `<h3>🔒 這篇是 VIP 文章</h3><p>正在確認你的登入狀態…</p>`
+           : user && (user.approved || user.isAdmin)
+           ? `<h3>這篇暫時打不開</h3><p>你已經是 VIP，但這篇的內容沒有讀到（網路不穩時偶爾會發生）。<br>請重新整理一次；還是不行，請跟 Edward 說一聲。</p>
+           <a class="btn" href="${esc(location.href)}">重新整理</a>`
+           : user && !user.approved
            ? `<h3>🔒 這篇是 VIP 文章</h3><p>你目前是一般會員。<br>Edward 的客戶開通 VIP 後就能看。</p>
            <a class="btn" href="member.html">查看開通方式</a>`
            : `<h3>🔒 這篇是 VIP 文章</h3><p>Edward 客戶的專屬內容。<br>客戶免費註冊後，由 Edward 開通。</p>
