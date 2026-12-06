@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>儲蓄險報酬率怎麼算：累積、平均、年化差很多｜Edward 的 Blog</title>
+<meta name="description" content="同一張 6 年期儲蓄險，可以說成賺 5.83%、每年 0.97%，也可以是 1.62%。用自設範例把累積、平均、IRR 三種算法算清楚，教你用手機或 Excel 自己驗算，也提醒流動性、解約與通膨，看懂之後才選得對。">
+<link rel="canonical" href="https://jonesgoober8433-lab.github.io/edward-blog/p/q4-2026-12-15-pub-mwlxdjjp.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Edward 的 Blog">
+<meta property="og:url" content="https://jonesgoober8433-lab.github.io/edward-blog/p/q4-2026-12-15-pub-mwlxdjjp.html">
+<meta property="og:title" content="儲蓄險報酬率怎麼算：累積、平均、年化差很多">
+<meta property="og:description" content="同一張 6 年期儲蓄險，可以說成賺 5.83%、每年 0.97%，也可以是 1.62%。用自設範例把累積、平均、IRR 三種算法算清楚，教你用手機或 Excel 自己驗算，也提醒流動性、解約與通膨，看懂之後才選得對。">
+<meta property="og:image" content="https://jonesgoober8433-lab.github.io/edward-blog/assets/brand/og-blog.jpg">
+<meta property="article:published_time" content="2026-11-06T00:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-18T15:45:09.084Z">
+<meta property="article:author" content="Edward">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+<link rel="stylesheet" href="../assets/style.css?v=20261206193437">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"儲蓄險報酬率怎麼算：累積、平均、年化差很多","description":"同一張 6 年期儲蓄險，可以說成賺 5.83%、每年 0.97%，也可以是 1.62%。用自設範例把累積、平均、IRR 三種算法算清楚，教你用手機或 Excel 自己驗算，也提醒流動性、解約與通膨，看懂之後才選得對。","inLanguage":"zh-Hant","mainEntityOfPage":"https://jonesgoober8433-lab.github.io/edward-blog/p/q4-2026-12-15-pub-mwlxdjjp.html","url":"https://jonesgoober8433-lab.github.io/edward-blog/p/q4-2026-12-15-pub-mwlxdjjp.html","image":["https://jonesgoober8433-lab.github.io/edward-blog/assets/brand/og-blog.jpg"],"datePublished":"2026-11-06T00:00:00.000Z","dateModified":"2026-11-18T15:45:09.084Z","articleSection":"投資理財","keywords":"儲蓄險, IRR, 年化報酬率, 保險觀念, Excel 理財","wordCount":2931,"author":{"@type":"Person","name":"Edward","jobTitle":"保經事業部負責人｜CFC 財務教練","url":"https://jonesgoober8433-lab.github.io/edward-blog/about.html"},"publisher":{"@type":"Person","name":"Edward","url":"https://jonesgoober8433-lab.github.io/edward-blog/"},"isPartOf":{"@type":"Blog","name":"Edward 的 Blog","url":"https://jonesgoober8433-lab.github.io/edward-blog/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Edward 的 Blog","item":"https://jonesgoober8433-lab.github.io/edward-blog/"},{"@type":"ListItem","position":2,"name":"投資理財","item":"https://jonesgoober8433-lab.github.io/edward-blog/?cat=%E6%8A%95%E8%B3%87%E7%90%86%E8%B2%A1"},{"@type":"ListItem","position":3,"name":"儲蓄險報酬率怎麼算：累積、平均、年化差很多","item":"https://jonesgoober8433-lab.github.io/edward-blog/p/q4-2026-12-15-pub-mwlxdjjp.html"}]}]</script>
+<script>
+// 真人用互動版（登入、勾選清單、預約按鈕都在那邊）；爬蟲與關掉 JS 的人留在這份純文字版。網址加 ?static 可停留在這頁。
+if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent) && !/[?&]static/.test(location.search)) location.replace("../post.html?id=q4-2026-12-15-pub-mwlxdjjp" + location.hash);
+</script>
+</head>
+<body>
+<main><article class="wrap narrow article">
+<p class="stamp"><a href="../index.html">← Edward 的 Blog</a>　|　<a href="../post.html?id=q4-2026-12-15-pub-mwlxdjjp">開啟互動版</a></p>
+<div style="margin-top:14px"><span class="tag">投資理財</span></div>
+<h1>儲蓄險報酬率怎麼算：累積、平均、年化差很多</h1>
+<div class="dates"><span>✍️ Edward（保經事業部負責人｜CFC 財務教練）</span><span>發布：<time datetime="2026-11-06">2026-11-06</time></span><span>最後更新：<time datetime="2026-11-18">2026-11-18</time></span></div>
+<p class="prose"><strong>同一張 6 年期儲蓄險，可以說成賺 5.83%、每年 0.97%，也可以是 1.62%。用自設範例把累積、平均、IRR 三種算法算清楚，教你用手機或 Excel 自己驗算，也提醒流動性、解約與通膨，看懂之後才選得對。</strong></p>
+<div class="prose"><p><img src="https://jonesgoober8433-lab.github.io/edward-blog/images/posts/q4-2026-12-15-pub-mwlxdjjp/1.jpg" alt=""></p>
+<blockquote>
+<p>本文寫於 2026 年 11 月<br>文中保單與數字都是自行設計的範例<br>不代表任何一張真實保單</p>
+</blockquote>
+<h2>前言</h2>
+<p>有人跟你說<br>「這張繳 6 年，領回約 106%」<br>聽起來很不錯？</p>
+<p>另一個人說<br>「平均一年不到 1%」<br>好像又不太划算？</p>
+<p>回家打開 Excel 一算<br>年化報酬率卻是 1.62%</p>
+<p>同一張保單<br>怎麼會冒出三個數字？</p>
+<p>先講結論</p>
+<blockquote>
+<p>三個數字都沒有算錯<br>只是回答的問題不一樣<br>要拿來比較，就看 IRR！</p>
+</blockquote>
+<h2>📋 先設計一張範例保單</h2>
+<p>為了好算<br>先自己設計一張儲蓄險</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>假設</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>繳費方式</td>
+<td>年繳，每年年初繳</td>
+</tr>
+<tr>
+<td>每年保費</td>
+<td>10 萬元</td>
+</tr>
+<tr>
+<td>繳費年期</td>
+<td>6 年</td>
+</tr>
+<tr>
+<td>總繳保費</td>
+<td>60 萬元</td>
+</tr>
+<tr>
+<td>第 6 年底解約領回</td>
+<td>63.5 萬元</td>
+</tr>
+</tbody></table>
+<p>把錢的進出排成時間軸<br>繳出去記負數<br>領回來記正數</p>
+<table>
+<thead>
+<tr>
+<th>時間點</th>
+<th>現金流</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 2 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 3 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 4 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 5 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 6 年初</td>
+<td>-10 萬</td>
+</tr>
+<tr>
+<td>第 6 年底</td>
+<td>+63.5 萬</td>
+</tr>
+</tbody></table>
+<p>接下來就用三種方法<br>算同一張表</p>
+<h2>一、累積報酬率：總共多賺幾 %</h2>
+<p>算法很直覺</p>
+<blockquote>
+<p>（63.5 萬－60 萬）÷ 60 萬<br>＝ 5.83%</p>
+</blockquote>
+<p>💡 口訣：<br>累積報酬率是「總成績」</p>
+<p>它只告訴你最後多了多少<br>沒告訴你花了多久</p>
+<p>同樣賺 5.83%<br>花 6 年跟花 20 年<br>意義差很多！</p>
+<h2>二、平均年報酬率：把總成績平分</h2>
+<p>把總成績除以年數</p>
+<blockquote>
+<p>5.83% ÷ 6 年<br>＝ 每年 0.97%</p>
+</blockquote>
+<p>💡 口訣：<br>平均報酬率是「平分蛋糕」</p>
+<p>它偷偷假設一件事<br>60 萬第一天就全部放進去<br>而且整整放滿 6 年</p>
+<p>但實際上<br>第 1 筆 10 萬放了 6 年<br>最後 1 筆 10 萬只放了 1 年</p>
+<p>平均下來<br>每筆錢只放了 3.5 年</p>
+<p>錢待的時間被算多了<br>每年的報酬就被算少了！</p>
+<h2>三、年化報酬率 IRR：每筆錢都計時</h2>
+<p>IRR 中文叫「內部報酬率」<br>意思是找出一個複利利率</p>
+<p>讓每一筆繳出去的保費<br>各自滾到第 6 年底<br>加起來剛好等於領回的 63.5 萬</p>
+<p>這張範例算出來</p>
+<blockquote>
+<p>IRR ＝ 1.62%</p>
+</blockquote>
+<p>可以反過來驗算</p>
+<table>
+<thead>
+<tr>
+<th>那一筆保費</th>
+<th>放了幾年</th>
+<th>用 1.62% 滾到第 6 年底</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 年初 10 萬</td>
+<td>6 年</td>
+<td>約 110,136 元</td>
+</tr>
+<tr>
+<td>第 2 年初 10 萬</td>
+<td>5 年</td>
+<td>約 108,378 元</td>
+</tr>
+<tr>
+<td>第 3 年初 10 萬</td>
+<td>4 年</td>
+<td>約 106,648 元</td>
+</tr>
+<tr>
+<td>第 4 年初 10 萬</td>
+<td>3 年</td>
+<td>約 104,946 元</td>
+</tr>
+<tr>
+<td>第 5 年初 10 萬</td>
+<td>2 年</td>
+<td>約 103,271 元</td>
+</tr>
+<tr>
+<td>第 6 年初 10 萬</td>
+<td>1 年</td>
+<td>約 101,622 元</td>
+</tr>
+<tr>
+<td>合計</td>
+<td></td>
+<td>約 635,000 元</td>
+</tr>
+</tbody></table>
+<p>💡 口訣：<br>IRR 是「每筆錢都計時」</p>
+<p>它把每筆錢待了多久<br>都老老實實算進去<br>所以最接近真實的年化報酬！</p>
+<h2>🎯 為什麼三個數字差這麼多？</h2>
+<p>先把三個數字排在一起</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>結果</th>
+<th>回答的問題</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>累積報酬率</td>
+<td>5.83%</td>
+<td>總共多了幾 %</td>
+</tr>
+<tr>
+<td>平均年報酬率</td>
+<td>0.97%</td>
+<td>總成績平分到每一年</td>
+</tr>
+<tr>
+<td>IRR（年化）</td>
+<td>1.62%</td>
+<td>每筆錢每年實際複利多少</td>
+</tr>
+</tbody></table>
+<p>差距的來源只有一個<br>就是「時間」</p>
+<p>累積報酬率完全不管時間<br>平均報酬率把時間算錯<br>IRR 才把時間算對</p>
+<p>而且差距的方向<br>不一定是 IRR 比較高</p>
+<p>同一張保單<br>如果繼續放到第 20 年底<br>假設解約金變成 85 萬</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>累積報酬率</td>
+<td>41.67%</td>
+</tr>
+<tr>
+<td>平均年報酬率（÷20 年）</td>
+<td>2.08%</td>
+</tr>
+<tr>
+<td>錯把繳費 6 年當分母</td>
+<td>6.94%</td>
+</tr>
+<tr>
+<td>IRR（年化）</td>
+<td>2.01%</td>
+</tr>
+</tbody></table>
+<p>⚠️ 最容易聽錯的就是這兩句</p>
+<p>「領回約 1.42 倍」<br>這是 20 年的總成績</p>
+<p>「累積 41.67%，繳 6 年<br>等於每年賺將近 7%」<br>這是把 20 年的成績<br>除以 6 年！</p>
+<p>放得越久<br>平均報酬率就越容易比 IRR 高<br>看起來就越漂亮</p>
+<blockquote>
+<p>【備註】<br>有人用「（1＋累積）開 N 次方−1」<br>這只適合一次繳清的躉繳<br>年繳保單用它會低估<br>例如上面第 20 年會算成 1.76%</p>
+</blockquote>
+<h2>🗣️ 平常最常聽到哪一個？</h2>
+<p>最常聽到的是<br>累積報酬率<br>或是「領回幾 %、幾倍」</p>
+<p>因為它最好懂<br>一眼就知道總共多了多少</p>
+<p>另一個常聽到的是宣告利率</p>
+<p>宣告利率是保險公司宣告的利率<br>用來計算保單價值<br>不等於你的報酬率</p>
+<p>前面幾年的保費<br>有一部分是保障和費用<br>真正的成績<br>還是要回到現金流去算！</p>
+<p>所以要比較兩張保單<br>或是拿保單跟其他工具比<br>請一律看 IRR</p>
+<p>而且要同條件比較<br>同幣別、同年期、同一年解約</p>
+<h2>📱 自己算 IRR：手機或 Excel 3 步驟</h2>
+<p>不用背公式<br>試算表就會幫你算</p>
+<p>✅ 第一步：開空白表</p>
+<p>電腦用 Excel<br>手機用 Google 試算表 App</p>
+<p>✅ 第二步：<br>照時間輸入現金流</p>
+<p>在 A 欄由上往下填 7 格</p>
+<table>
+<thead>
+<tr>
+<th>儲存格</th>
+<th>輸入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A1</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>-100000</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>635000</td>
+</tr>
+</tbody></table>
+<p>✅ 第三步：輸入函數</p>
+<p>在 A8 打 <code>=IRR(A1:A7)</code><br>按下確定<br>就會出現 1.62%</p>
+<p>⚠️ 四個常見卡關</p>
+<ul>
+<li>繳出去一定要打負號，不然會出現錯誤</li>
+<li>年初繳、年底領，領回要獨立一格</li>
+<li>還本型的生存金，和同年保費併成一格</li>
+<li>日期不固定，改用 <code>XIRR</code> 並填日期</li>
+</ul>
+<blockquote>
+<p>【備註】<br>月繳保單算出來的是「月」報酬率<br>要換成年報酬率<br>用（1＋月報酬率）的 12 次方 − 1</p>
+</blockquote>
+<h2>⚠️ 算完 IRR，還要看這 3 件事</h2>
+<p>IRR 只回答「賺多少」<br>沒回答「拿不拿得出來」</p>
+<p>✅ 一、流動性：錢會被綁住</p>
+<p>儲蓄險是長期契約<br>繳費期間<br>這筆錢不能隨時動用</p>
+<p>預備金、3～5 年內要用的錢<br>都不適合放進來！</p>
+<p>✅ 二、提前解約：前幾年會虧</p>
+<p>同一張範例保單<br>如果提早解約<br>假設解約金長這樣</p>
+<table>
+<thead>
+<tr>
+<th>第幾年底解約</th>
+<th>已繳保費</th>
+<th>解約金</th>
+<th>累積報酬率</th>
+<th>IRR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 年</td>
+<td>10 萬</td>
+<td>5.5 萬</td>
+<td>-45.00%</td>
+<td>-45.00%</td>
+</tr>
+<tr>
+<td>第 2 年</td>
+<td>20 萬</td>
+<td>14 萬</td>
+<td>-30.00%</td>
+<td>-21.55%</td>
+</tr>
+<tr>
+<td>第 3 年</td>
+<td>30 萬</td>
+<td>25 萬</td>
+<td>-16.67%</td>
+<td>-8.84%</td>
+</tr>
+<tr>
+<td>第 4 年</td>
+<td>40 萬</td>
+<td>37 萬</td>
+<td>-7.50%</td>
+<td>-3.09%</td>
+</tr>
+<tr>
+<td>第 5 年</td>
+<td>50 萬</td>
+<td>50 萬</td>
+<td>0.00%</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>第 6 年</td>
+<td>60 萬</td>
+<td>63.5 萬</td>
+<td>5.83%</td>
+<td>1.62%</td>
+</tr>
+</tbody></table>
+<p>前幾年的解約金<br>通常低於已繳保費</p>
+<p>中途要用錢<br>最痛的就是這一段！</p>
+<p>✅ 三、通膨：<br>名目報酬不等於實質</p>
+<p>假設每年物價上漲 2%</p>
+<blockquote>
+<p>實質報酬約等於<br>（1＋1.62%）÷（1＋2%）− 1<br>＝ 約 −0.37%</p>
+</blockquote>
+<p>帳面上多了 3.5 萬<br>扣掉物價上漲<br>實質上還小輸通膨一點！</p>
+<p>這不代表儲蓄險不好<br>它的角色本來就是<br>穩定、保證、幫忙存下錢</p>
+<p>想對抗通膨<br>就搭配其他工具<br>讓每筆錢各司其職！</p>
+<h2>結語：先問「多久」再問「多少」</h2>
+<p>下次聽到報酬率<br>先問一句<br>「這是幾年的成績？怎麼算的？」</p>
+<p>三個數字</p>
+<blockquote>
+<p>累積報酬率看總成績<br>平均報酬率容易算錯時間<br>IRR 才是拿來比較的那一把尺！</p>
+</blockquote>
+<p>儲蓄險有保證、有紀律<br>適合中長期<br>確定不會動用的錢</p>
+<blockquote>
+<p>工具本身沒有好壞<br>看懂數字、選對位置<br>就是好的規劃！</p>
+</blockquote>
+<p>如果手上已經有儲蓄險<br>不確定真正的 IRR 是多少？</p>
+<p>或是想知道<br>這筆錢放在儲蓄險<br>還是放在別的地方比較適合？</p>
+<p>👋 歡迎點擊下方連結預約諮詢<br>帶著保單一起<br>把數字算清楚再做決定</p>
+</div>
+<p class="stamp" style="margin-top:28px">標籤：#儲蓄險　#IRR　#年化報酬率　#保險觀念　#Excel 理財</p>
+<p class="stamp" style="margin-top:28px">本文由 Edward（保經事業部負責人｜CFC 財務教練）撰寫，內容為一般性財務教育，不構成個別投資建議。<a href="../about.html">認識 Edward</a></p>
+</article></main>
+</body>
+</html>
