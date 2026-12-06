@@ -11,6 +11,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { tldrOf, faqOf } from "./geo-parse.mjs";
+import { pickRelated } from "./related.mjs";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,6 +20,7 @@ const marked = require(path.join(root, "assets/vendor/marked.min.js"));
 const cfg = fs.readFileSync(path.join(root, "config.js"), "utf8");
 const pick = (k, d = "") => (cfg.match(new RegExp(k + ':\\s*"([^"]*)"')) || [, d])[1];
 const PID = pick("projectId"), KEY = pick("apiKey");
+const DISCLAIMER = pick("disclaimer");
 const SITE = pick("siteName", "Edward 的 Blog"), AUTHOR = pick("author", "Edward");
 const AUTHOR_TITLE = pick("authorTitle"), TAGLINE = pick("tagline");
 const BASE = "https://jonesgoober8433-lab.github.io/edward-blog/";
@@ -78,7 +80,7 @@ function toHtml(md) {
 }
 const plain = html => html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 
-function page(p) {
+function page(p, all = []) {
   const url = `${BASE}p/${encodeURIComponent(p.id)}.html`;
   const html = toHtml(p.body);
   const text = plain(html);
@@ -137,7 +139,8 @@ if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAg
 ${tldr ? `<p class="prose"><strong>一句話答案：</strong>${esc(tldr)}</p>` : p.summary ? `<p class="prose"><strong>${esc(p.summary)}</strong></p>` : ""}
 <div class="prose">${html}</div>
 ${p.tags.length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => "#" + esc(t)).join("　")}</p>` : ""}
-<p class="stamp" style="margin-top:28px">本文由 ${esc(AUTHOR)}（${esc(AUTHOR_TITLE)}）撰寫，內容為一般性財務教育，不構成個別投資建議。<a href="../about.html">認識 ${esc(AUTHOR)}</a></p>
+${pickRelated(p, all).length ? `<section class="related"><h2>延伸閱讀</h2><ul>${pickRelated(p, all).map(r => `<li><a href="${encodeURIComponent(r.id)}.html"><b>${esc(r.title)}</b>${r.summary ? `<span>${esc(r.summary)}</span>` : ""}</a></li>`).join("")}</ul></section>` : ""}
+<aside class="author-box"><div><b>${esc(AUTHOR)}</b><span>${esc(AUTHOR_TITLE)}</span><p>${esc(TAGLINE)}　<a href="../about.html">認識 ${esc(AUTHOR)} →</a></p>${DISCLAIMER ? `<small>${esc(DISCLAIMER)}</small>` : ""}</div></aside>
 </article></main>
 </body>
 </html>
@@ -178,7 +181,7 @@ const dir = path.join(root, "p");
 fs.mkdirSync(dir, { recursive: true });
 const keep = new Set(posts.map(p => p.id + ".html"));
 for (const f of fs.readdirSync(dir)) if (f.endsWith(".html") && !keep.has(decodeURIComponent(f))) fs.rmSync(path.join(dir, f));   // 下架、改成 VIP 的文章，靜態版也跟著拿掉
-for (const p of posts) fs.writeFileSync(path.join(dir, p.id + ".html"), page(p));
+for (const p of posts) fs.writeFileSync(path.join(dir, p.id + ".html"), page(p, posts));
 fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap(posts));
 fs.writeFileSync(path.join(root, "llms.txt"), llmsTxt(posts));
 console.log(`GEO：靜態文章頁 ${posts.length} 篇、sitemap.xml、llms.txt`);
