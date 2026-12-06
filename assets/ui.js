@@ -1,6 +1,7 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261206144803";
-import { mountOnboard } from "./onboard.js?v=20261206144803";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261206182531";
+import { mountOnboard } from "./onboard.js?v=20261206182531";
+import { autoBreak, roughMeasure } from "./title-break.js?v=20261206182531";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -26,7 +27,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261206144803 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261206182531 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -366,7 +367,14 @@ export const TITLE_BREAKS = {
 export function cardTitle(p) {
   const t = p.title || "", b = TITLE_BREAKS[p.id], same = (a, c) => a.replace(/\s/g, "") === c.replace(/\s/g, "");
   const lines = str => { const L = str.split("／").map(s => s.trim()).filter(Boolean); return L.map((s, i) => `<span class="tl">${esc(i < L.length - 1 ? s.replace(/，$/, "") : s)}</span>`).join(""); };
-  if (!b) return esc(t);
+  if (!b) {   // 沒有手調紀錄 → 用智慧斷行（偏好規則見 title-break.js）；排不出或短標題就維持一般顯示
+    try {
+      const cap = p.pinned ? 17.5 : 14.5;
+      if (!t || roughMeasure(t) <= cap) return esc(t);
+      const L = autoBreak(t, { cap });
+      return L.length > 1 ? lines(L.join("／")) : esc(t);
+    } catch (e) { return esc(t); }
+  }
   // 字串＝電腦手機同一種斷法（字必須跟標題一樣）
   if (typeof b === "string") return same(b.replace(/／/g, ""), t) ? lines(b) : esc(t);
   // 物件＝電腦版／手機版分開（可以用不同字；標題日後改了就退回一般顯示）
