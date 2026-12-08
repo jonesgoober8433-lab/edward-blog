@@ -693,6 +693,11 @@ html, body { overflow-x: clip; max-width: 100%; }   /* 全站只能上下捲，�
   .is-admin .bar { grid-template-areas: "brand tools" "nav nav" "tabs tabs"; padding-left: 16px; padding-right: 16px; }
   .is-admin .admin-tabs { grid-area: tabs; padding: 2px 0 6px; }
 }
+/* 文章設定收合列（2026-12-08）：打開文章就看得到內文 */
+.meta-box { border: 1px solid var(--ln); border-radius: 10px; padding: 0 12px; margin: 10px 0 0; }
+.meta-box[open] { padding-bottom: 12px; }
+.meta-box > summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+.meta-box > summary span { color: var(--mu); margin-left: 10px; font-size: 13px; }
 /* 後台：中間拉 Bar 調整左右寬度 */
 .wide .admin { grid-template-columns: var(--side-w, 320px) 10px minmax(0, 1fr); gap: 10px; }
 .splitter { cursor: col-resize; align-self: stretch; position: relative; border-radius: 6px; min-height: 200px; }
