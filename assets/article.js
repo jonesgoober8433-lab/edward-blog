@@ -1,7 +1,7 @@
 // 文章頁畫面（正式文章頁 post.html 與後台裝置預覽 preview.html 共用）
-import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261208102143";
-import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261208102143";
-import { mountFillForm } from "./fillform.js?v=20261208102143";
+import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261208165630";
+import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261208165630";
+import { mountFillForm } from "./fillform.js?v=20261208165630";
 import { pickRelated } from "../tools/related.mjs";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
@@ -12,6 +12,37 @@ export function titleHtml(t) {
   t = t || "（還沒有標題）";
   const m = t.match(/^(.{2,22}?)\s*[：｜]\s*(.{4,})$/);
   return m ? `<span class="t-main">${esc(m[1])}</span><span class="t-sub">${esc(m[2])}</span>` : esc(t);
+}
+
+// 分享與大字（2026-12-08）：只有公開、已發布的文章能分享；大字的選擇記在讀者自己的瀏覽器
+const SITE = "https://jonesgoober8433-lab.github.io/edward-blog/";
+const SHARE_BTNS = `<a class="rt-line" target="_blank" rel="noopener">分享到 LINE</a><button type="button" class="rt-copy">複製連結</button>`;
+const shareable = p => !p.locked && p.visibility !== "members" && (p.status || "published") === "published";
+
+function mountBigText(art) {
+  const root = document.documentElement, btn = art.querySelector(".rt-big");
+  let on = false; try { on = localStorage.getItem("eb-bigtext") === "1"; } catch (e) { }
+  const sync = () => {
+    root.classList.toggle("big-text", on);
+    if (btn) { btn.textContent = on ? "✓ 大字中" : "🔍 大字"; btn.setAttribute("aria-pressed", String(on)); }
+  };
+  if (btn) btn.onclick = () => { on = !on; try { localStorage.setItem("eb-bigtext", on ? "1" : "0"); } catch (e) { } sync(); };
+  sync();
+}
+
+function mountShare(art, id) {
+  // 靜態頁有每篇自己的標題與摘要，LINE 預覽卡才會正確；剛發布還沒產生靜態頁時退回互動版網址
+  let url = SITE + "post.html?id=" + encodeURIComponent(id);
+  const lines = art.querySelectorAll(".rt-line");
+  const setUrl = u => { url = u; lines.forEach(a => a.href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(u)); };
+  setUrl(url);
+  const still = SITE + "p/" + encodeURIComponent(id) + ".html";
+  fetch(still, { method: "HEAD" }).then(r => { if (r.ok) setUrl(still); }).catch(() => { });
+  art.querySelectorAll(".rt-copy").forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); b.textContent = "✓ 已複製"; }
+    catch (e) { prompt("長按複製這個連結", url); return; }
+    setTimeout(() => b.textContent = "複製連結", 1600);
+  });
 }
 
 export function renderArticle(art, p, { CFG, next = null, loginNext = "", user = null, authPending = false, all = [] } = {}) {
@@ -28,6 +59,7 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
       <span title="${fmtTime(p.updatedAt)}">最後更新：${fmtDate(p.updatedAt || Date.now())}</span>
       ${p.body ? `<span>約 ${readMins(p.body)} 分鐘讀完</span>` : ""}
     </div>
+    ${p.locked ? "" : `<div class="read-tools"><button type="button" class="rt-big" aria-pressed="false">🔍 大字</button>${shareable(p) ? SHARE_BTNS : ""}</div>`}
     ${p.cover && !(p.body || "").includes(p.cover) ? `<img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async" style="width:100%;border-radius:14px;margin-bottom:20px">` : ""}
     ${p.locked
       ? `<p class="prose">${esc(p.summary || "")}</p>
@@ -42,6 +74,7 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
            : `<h3>🔒 這篇是 VIP 文章</h3><p>Edward 客戶的專屬內容。<br>客戶免費註冊後，由 Edward 開通。</p>
          <a class="btn" href="login.html?next=${encodeURIComponent(loginNext)}&apply=1">免費註冊</a>　<a class="btn ghost" href="login.html?next=${encodeURIComponent(loginNext)}">會員登入</a>`}</div>`
       : `<div class="prose" id="prose">${md(p.body)}</div>`}
+    ${shareable(p) ? `<div class="share-end"><b>覺得有幫助？傳給需要的人</b><div class="read-tools">${SHARE_BTNS}</div></div>` : ""}
     ${(p.tags || []).length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => `<a href="index.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("　")}</p>` : ""}
     ${related.length ? `<section class="related"><h2>延伸閱讀</h2><ul>${related.map(r => `<li><a href="post.html?id=${encodeURIComponent(r.id)}"><b>${esc(r.title)}</b>${r.summary ? `<span>${esc(r.summary)}</span>` : ""}</a></li>`).join("")}</ul></section>` : ""}
     <aside class="author-box"><img src="images/about/edward.jpg" alt="${esc(CFG.author)}" width="64" height="64" loading="lazy"><div><b>${esc(CFG.author)}</b><span>${esc(CFG.authorTitle || "")}</span><p>${esc(CFG.tagline || "")}　<a href="about.html">認識 ${esc(CFG.author)} →</a></p>${CFG.disclaimer ? `<small>${esc(CFG.disclaimer)}</small>` : ""}</div></aside>
@@ -50,6 +83,8 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
         <span class="np-txt"><small>下一篇文章</small><b>${esc(next.title)}</b></span>
         <span class="np-ico">${ICON_ARROW}</span></a>` : ""}`;
   hydrateMedia(art);
+  mountBigText(art);
+  if (shareable(p)) mountShare(art, p.id);
   // 理財地圖：內文有「🗺️ 理財地圖」這一行就換成自動地圖；看過的文章記下來（地圖上打勾）
   if (!p.locked) { mountMap(art); markRead(p.id); }
   if ((p.status || "published") === "published") mountWhere(art, p.id);

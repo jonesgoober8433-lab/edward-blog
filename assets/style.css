@@ -1103,3 +1103,17 @@ body.has-me .site-footer { padding-bottom: calc(96px + env(safe-area-inset-botto
 .author-box > div > span { font-size: 13px; color: var(--mute, #777); }
 .author-box p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; }
 .author-box small { display: block; margin-top: 8px; font-size: 12px; line-height: 1.7; color: var(--mute, #777); }
+
+/* 文章頁：分享與大字（2026-12-08） */
+.read-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 20px; }
+.read-tools > * { font: inherit; font-size: 14px; line-height: 1.4; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ln); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; }
+.read-tools .rt-line { background: #06C755; border-color: #06C755; color: #fff; font-weight: 700; }
+.read-tools .rt-big[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); }
+.share-end { margin-top: 28px; text-align: center; }
+.share-end .read-tools { justify-content: center; margin: 10px 0 0; }
+html.big-text .prose { font-size: 20px; }
+html.big-text .prose h2 { font-size: 25px; }
+html.big-text .prose h3 { font-size: 22px; }
+html.big-text .prose blockquote { font-size: 19px; }
+html.big-text .prose table { font-size: 17px; }
+html.big-text .prose blockquote.note { font-size: 16px; }
