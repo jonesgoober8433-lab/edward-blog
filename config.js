@@ -16,6 +16,12 @@ window.BLOG_CONFIG = {
   darkStyle: "oled",
   tagline: "投資理財・退休傳承・社會保險，用白話把錢的事講清楚",
   author: "Edward",
+  // 首頁三個入口：每個階段推薦哪幾篇（填文章網址 id= 後面那串；沒上線的會自動略過）
+  stages: [
+    { icon: "🌱", name: "剛出社會", ids: ["n-f96aa59472a0", "n-ec7cd08d0089", "n-f042c44cfa69", "n-da45a8525d5c", "q4-draft-pub-national-pension"] },
+    { icon: "🏠", name: "成家買房", ids: ["q4-draft-pub-medical6", "n-d2949ecaf61e", "n-f042c44cfa69", "q4-2026-12-15-pub-mwlxdjjp", "q4-draft-pub-travel"] },
+    { icon: "🌅", name: "退休傳承", ids: ["q4-2026-11-20-pub-mwlxdj5j", "q4-2026-12-22-pub-mwlxdjnq", "q4-2026-11-24-pub-mwlxdj8a", "q4-2026-12-01-pub-mwlxdjd4", "q4-2026-12-11-pub-mwlxdjir"] }
+  ],
   authorTitle: "保經事業部負責人｜CFC 財務教練",
   // 每篇文章結尾的固定提醒（可自行修改文字）
   disclaimer: "本文為一般性的財務教育與資訊整理，不構成個別的投資、保險或稅務建議。實際做法請依個人狀況，並以各商品條款與官方公告為準。",
