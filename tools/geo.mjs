@@ -86,7 +86,9 @@ function page(p, all = []) {
   const text = plain(html);
   const tldr = tldrOf(p.body), faq = faqOf(p.body);
   const desc = (tldr || p.summary || text).replace(/\s+/g, " ").slice(0, 150);
-  const img = abs(p.cover) || OG_DEFAULT;
+  // 分享預覽圖：有設封面用封面；沒有就用「第一個小標之前」的那張圖（版頭圖），都沒有才用招牌圖
+  const head = (html.split(/<h2/)[0].match(/<img[^>]*\ssrc="(https?:\/\/[^"]+)"/) || [])[1];
+  const img = abs(p.cover) || (head ? head.replace(/&amp;/g, "&") : "") || OG_DEFAULT;
   const ld = [{
     "@context": "https://schema.org", "@type": "Article",
     headline: p.title, description: desc, inLanguage: "zh-Hant", mainEntityOfPage: url, url, image: [img],
