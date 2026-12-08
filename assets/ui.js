@@ -1,7 +1,7 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261207012209";
-import { mountOnboard } from "./onboard.js?v=20261207012209";
-import { autoBreak, roughMeasure } from "./title-break.js?v=20261207012209";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261208082006";
+import { mountOnboard } from "./onboard.js?v=20261208082006";
+import { autoBreak, roughMeasure } from "./title-break.js?v=20261208082006";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -27,7 +27,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261207012209 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261208082006 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -154,14 +154,15 @@ export const readMins = text => Math.max(1, Math.round((text || "").replace(/\s/
 
 export function header(active = "") {
   const el = document.createElement("header");
-  el.className = "site-header";
+  const back = active === "admin" || active === "badmin";
+  el.className = "site-header" + (back ? " is-admin" : "");
   el.innerHTML = `
     <div class="wrap bar">
       <a class="brand" href="index.html"><span class="mark"><img src="assets/brand/mark-64.png" alt=""></span><span><b>${esc(CFG.siteName)}</b><small>${esc(CFG.authorTitle || "")}</small></span></a>
+      ${active === "admin" || active === "badmin" ? `<div class="admin-tabs"><a href="admin.html" class="${active === "admin" ? "on" : ""}">📝 文章後台</a><a href="brief-admin.html" class="${active === "badmin" ? "on" : ""}">📰 早報後台</a></div>` : ""}
       <nav id="nav" aria-label="主選單"></nav>
       <div class="hdr-tools" id="hdrTools"></div>
     </div>
-    ${active === "admin" || active === "badmin" ? `<div class="wrap admin-tabs"><a href="admin.html" class="${active === "admin" ? "on" : ""}">📝 文章後台</a><a href="brief-admin.html" class="${active === "badmin" ? "on" : ""}">📰 早報後台</a></div>` : ""}
     ${MODE === "demo" ? `<div class="demo-bar">${LOCAL ? "示範模式：資料只存在這台電腦的瀏覽器，別人看不到。接上 Firebase 後才是正式網站。" : "網站建置中：目前是示範文章，正式內容即將上線。"}</div>` : ""}`;
   document.body.prepend(el);
   // 公開選單先畫。登入／登出、後台按鈕等 auth 與角色文件查完再補，不要擋文章。

@@ -662,7 +662,6 @@ html, body { overflow-x: clip; max-width: 100%; }   /* 全站只能上下捲，�
   .bar nav { grid-area: nav; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; justify-content: stretch; border-top: 1px solid var(--ln); padding-top: 4px; }
   .bar nav a:not(.btn) { text-align: center; padding: 6px 0; font-size: 14.5px; white-space: nowrap; }
   .hdr-tools .acct { display: none; }
-  .admin-tabs { padding: 0 12px 8px; }
   .admin-tabs a { flex: 1; text-align: center; padding: 5px 0; font-size: 13.5px; }
 }
 /* 平板（iPad 直向約 768、橫向約 1024）：選單自己一列，避免「早報」壓到站名。≤760 與 >1100 不進這段。 */
@@ -679,6 +678,26 @@ html, body { overflow-x: clip; max-width: 100%; }   /* 全站只能上下捲，�
   .side { top: 156px; max-height: calc(100vh - 172px); }
   html { scroll-padding-top: 156px; }
 }
+/* 後台頁首併成一排（2026-12-08）：兩顆後台鈕放在「早報」左邊，讓編輯區多露幾行 */
+.is-admin .bar.wrap { max-width: none; padding-left: 24px; padding-right: 24px; }
+@media (min-width: 1101px) {
+  .is-admin .bar { grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 54px; }
+  .is-admin .admin-tabs { justify-self: end; padding: 0 12px 0 0; border-right: 1px solid var(--ln); }
+  .is-admin .admin-tabs a { white-space: nowrap; }
+  .is-admin ~ main .side { top: 68px; max-height: calc(100vh - 84px); }
+}
+@media (min-width: 1101px) and (max-width: 1279px) {
+  .is-admin .brand small, .is-admin .hdr-tools .acct { display: none; }
+}
+@media (max-width: 1100px) {
+  .is-admin .bar { grid-template-areas: "brand tools" "nav nav" "tabs tabs"; padding-left: 16px; padding-right: 16px; }
+  .is-admin .admin-tabs { grid-area: tabs; padding: 2px 0 6px; }
+}
+/* 文章設定收合列（2026-12-08）：打開文章就看得到內文 */
+.meta-box { border: 1px solid var(--ln); border-radius: 10px; padding: 0 12px; margin: 10px 0 0; }
+.meta-box[open] { padding-bottom: 12px; }
+.meta-box > summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
+.meta-box > summary span { color: var(--mu); margin-left: 10px; font-size: 13px; }
 /* 後台：中間拉 Bar 調整左右寬度 */
 .wide .admin { grid-template-columns: var(--side-w, 320px) 10px minmax(0, 1fr); gap: 10px; }
 .splitter { cursor: col-resize; align-self: stretch; position: relative; border-radius: 6px; min-height: 200px; }

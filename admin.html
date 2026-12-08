@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261207012209">
-<script src="config.js?v=20261207012209"></script>
-<script src="assets/vendor/marked.min.js?v=20261207012209"></script>
-<script src="assets/vendor/purify.min.js?v=20261207012209"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208082006">
+<script src="config.js?v=20261208082006"></script>
+<script src="assets/vendor/marked.min.js?v=20261208082006"></script>
+<script src="assets/vendor/purify.min.js?v=20261208082006"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -90,6 +90,8 @@
       <p class="stamp" id="stamps"></p>
 
       <label for="title">標題</label><input id="title" placeholder="例如：勞保年金到底領不領得到？">
+      <details class="meta-box" id="metaBox">
+        <summary><b>⚙️ 文章設定</b><span id="metaInfo"></span></summary>
       <label for="summary">摘要（顯示在文章卡片與搜尋結果）</label><textarea id="summary" rows="2"></textarea>
       <div class="row3">
         <div><label for="category">分類</label><select id="category"></select></div>
@@ -101,6 +103,7 @@
         <div><label for="status">狀態</label><select id="status"><option value="draft">📝 草稿（只有你看得到）</option><option value="scheduled">⏰ 已預定發布（到時間自動上線）</option><option value="published">✅ 已發布</option></select></div>
         <div><label>&nbsp;</label><label class="check"><input type="checkbox" id="pinned"> 置頂（排在首頁最前面、大張顯示）</label></div>
       </div>
+      </details>
 
       <div class="modebar">
         <label style="margin:0">內文</label>
@@ -265,11 +268,11 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261207012209";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261207012209";
-import { tidyLines } from "./assets/tidy.js?v=20261207012209";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261207012209";
-import { initMedia } from "./assets/media.js?v=20261207012209";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208082006";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208082006";
+import { tidyLines } from "./assets/tidy.js?v=20261208082006";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261208082006";
+import { initMedia } from "./assets/media.js?v=20261208082006";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -354,6 +357,16 @@ function start() {
   $("filter").addEventListener("input", drawList);
   $("stf").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (!b) return; document.querySelectorAll("#stf [data-st]").forEach(x => x.classList.toggle("on", x === b)); drawList(); });
 
+  // 「文章設定」收合列：顯示目前的分類／對象／狀態，記住上次是開還是關
+  const optText = id => $(id).selectedOptions[0]?.textContent.split("（")[0] || "";
+  function metaInfo() {
+    $("metaInfo").textContent = [$("category").value, optText("visibility"), optText("status"), $("pinned").checked ? "置頂" : "", $("summary").value.trim() ? "" : "⚠️ 摘要未填"].filter(Boolean).join("・");
+  }
+  try { $("metaBox").open = localStorage.getItem("eb-meta-open") === "1"; } catch (e) { }
+  $("metaBox").addEventListener("toggle", () => { try { localStorage.setItem("eb-meta-open", $("metaBox").open ? "1" : "0"); } catch (e) { } });
+  $("metaBox").addEventListener("input", metaInfo);
+  $("metaBox").addEventListener("change", metaInfo);
+
   async function open(id) {
     cur = id ? await store.getPost(id) : blank();
     if (!cur) cur = blank();
@@ -365,7 +378,7 @@ function start() {
     setSched(cur.status === "published" && cur.publishedAt && cur.publishedAt > Date.now() ? cur.publishedAt : 0);
     $("status").value = stateOf(cur);
     if (mode === "visual") toVisual();
-    stamps(); preview(); schedUI(); dirty = false; drawList();
+    stamps(); metaInfo(); preview(); schedUI(); dirty = false; drawList();
     window.__ebPushPreview?.();
   }
   const toLocal = ms => { const d = new Date(ms - new Date().getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
@@ -469,7 +482,7 @@ function start() {
         const t = list.find(x => x.id === a.dataset.apply);
         if ($("body").value.trim() && !confirm("會換掉目前的內文，確定嗎？")) return;
         $("body").value = t.body || ""; if (t.category) $("category").value = t.category;
-        $("tags").value = (t.tags || []).join(", "); $("visibility").value = t.visibility || "public";
+        $("tags").value = (t.tags || []).join(", "); $("visibility").value = t.visibility || "public"; metaInfo();
         if (mode === "visual") toVisual();
         dirty = true; preview(); $("dlgTpl").close(); toast(`已套用「${t.name}」`);
       }
