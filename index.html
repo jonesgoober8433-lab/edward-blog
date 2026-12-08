@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208170155">
-<script src="config.js?v=20261208170155"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208174946">
+<script src="config.js?v=20261208174946"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jonesgoober8433-lab.github.io/edward-blog/#site","url":"https://jonesgoober8433-lab.github.io/edward-blog/","name":"Edward 的 Blog","inLanguage":"zh-Hant","description":"投資理財・退休傳承・社會保險，用白話把錢的事講清楚","publisher":{"@id":"https://jonesgoober8433-lab.github.io/edward-blog/#edward"}},{"@type":"Blog","@id":"https://jonesgoober8433-lab.github.io/edward-blog/#blog","url":"https://jonesgoober8433-lab.github.io/edward-blog/","name":"Edward 的 Blog","inLanguage":"zh-Hant","author":{"@id":"https://jonesgoober8433-lab.github.io/edward-blog/#edward"},"isPartOf":{"@id":"https://jonesgoober8433-lab.github.io/edward-blog/#site"}},{"@type":"Person","@id":"https://jonesgoober8433-lab.github.io/edward-blog/#edward","name":"Edward","jobTitle":"保經事業部負責人｜CFC 財務教練","url":"https://jonesgoober8433-lab.github.io/edward-blog/about.html","image":"https://jonesgoober8433-lab.github.io/edward-blog/images/about/edward.jpg"}]}</script>
 <link rel="canonical" href="https://jonesgoober8433-lab.github.io/edward-blog/">
 </head>
@@ -56,11 +56,11 @@
   </div>
 </main>
 <script type="module">
-import { store, MODE } from "./assets/store.js?v=20261208170155";
-import { readPublicCache } from "./assets/postcache.js?v=20261208170155";
-import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261208170155";
-import { mountMarket } from "./assets/market.js?v=20261208170155";
-import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261208170155";
+import { store, MODE } from "./assets/store.js?v=20261208174946";
+import { readPublicCache } from "./assets/postcache.js?v=20261208174946";
+import { header, footer, esc, fmtDate, fmtTime, toast, cardTitle } from "./assets/ui.js?v=20261208174946";
+import { mountMarket } from "./assets/market.js?v=20261208174946";
+import { loadIndex, latestVisible, fmtDay } from "./assets/brief.js?v=20261208174946";
 const startCharts = mountMarket(document.getElementById("mkt"));
 function showBrief() {
   loadIndex().then(latestVisible).then(b => {
@@ -103,7 +103,7 @@ function paint(list) {
   document.getElementById("filters").innerHTML = chip("全部") + (rest.length ? `<div class="chip-grid" style="--cols:${cols}">${rest.map(chip).join("")}</div>` : "");
   render();
 }
-// 首頁三個入口：照人生階段推薦文章（清單在 config.js?v=20261208170155 的 stages）
+// 首頁三個入口：照人生階段推薦文章（清單在 config.js?v=20261208174946 的 stages）
 let stage = -1;
 function renderStages() {
   const stages = (CFG.stages || []).map(s => ({ ...s, posts: s.ids.map(id => posts.find(p => p.id === id)).filter(Boolean) })).filter(s => s.posts.length);
