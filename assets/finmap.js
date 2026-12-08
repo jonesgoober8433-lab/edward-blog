@@ -1,7 +1,7 @@
 // 理財地圖（理財新手村）：文章裡寫一行「🗺️ 理財地圖」，這裡就自動畫出三階段地圖，所有已發布文章自動排進去（Edward 2026-11-27）
 // 新文章：照「分類」自動分到對應的關卡；要放到別的關卡，在 PLACE 加一行。排序：ORDER 裡的先排，其餘照發布日期。
-import { store } from "./store.js?v=20261208100918";
-import { esc } from "./ui.js?v=20261208100918";
+import { store } from "./store.js?v=20261208102143";
+import { esc } from "./ui.js?v=20261208102143";
 
 export const MAP_POST_ID = "n-ec9e7cff9014";
 const STAGES = [
@@ -28,6 +28,18 @@ const PLACE = {
   "q4-2026-12-18-pub-mwlxdjmi": "macro", // 景氣四季：讀景氣燈號、看大環境，屬【進攻】（分類是投資理財，預設會掉到系統）
   "q4-2026-12-22-pub-mwlxdjnq": "retire", // 勞退自提6%：自己決定扣多少、長期自動累積，屬【系統】（分類是社會保險，預設會掉到防禦）
 };
+// ⭐ 必讀（Edward 2026-12-08 核准）：排在各小分類最前面，收合時只露出這幾篇。要換必讀就改這裡
+const MUST = new Set([
+  "n-ec7cd08d0089",                                                    // 起點：財務規劃，不是有錢人才需要
+  "n-f96aa59472a0", "n-f042c44cfa69",                                  // 防禦：告別赤字、隱形名片
+  "n-d2949ecaf61e", "q4-draft-pub-medical6",                           //       保險存摺、六大保障
+  "q4-2026-11-20-pub-mwlxdj5j",                                        //       勞保年金怎麼算
+  "n-ebbc12a6e34b", "定期定額別停扣-錯過最好的-10-天-報酬少多少-mx44urvw",  // 系統：72 法則、定期定額別停扣
+  "q4-2026-11-27-pub-mwlxdjbf", "q4-2026-12-04-pub-mwlxdjeu",          //       越常買賣越輸大盤、Beta 策略
+  "q4-2026-12-08-pub-mwlxdjga",                                        //       回本數學與再平衡
+]);
+// 標題規則：每月的市場月報一律放【進攻】看懂大環境
+const BY_TITLE = [[/投資市場月報/, "macro"]];
 // 建議閱讀順序（沒列到的接在後面，照發布日期）
 const ORDER = [
   "n-ec7cd08d0089", "q4-2026-12-29-pub-mwlxdjr5",
@@ -66,9 +78,9 @@ export function mountMap(art) {
 function arrange(posts) {
   const now = Date.now(), rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 1e6 : i; };
   posts = posts.filter(x => x.id !== MAP_POST_ID && (x.status || "published") === "published" && !(x.publishedAt > now));
-  posts.sort((a, b) => rank(a.id) - rank(b.id) || (a.publishedAt || 0) - (b.publishedAt || 0));
+  posts.sort((a, b) => MUST.has(b.id) - MUST.has(a.id) || rank(a.id) - rank(b.id) || (a.publishedAt || 0) - (b.publishedAt || 0));
   const keys = new Set(); STAGES.forEach(s => s.groups.forEach(g => keys.add(g.key)));
-  const groupOf = x => keys.has(PLACE[x.id]) ? PLACE[x.id] : (keys.has(BY_CATEGORY[x.category]) ? BY_CATEGORY[x.category] : "invest");
+  const groupOf = x => keys.has(PLACE[x.id]) ? PLACE[x.id] : BY_TITLE.find(([re]) => re.test(x.title || ""))?.[1] || (keys.has(BY_CATEGORY[x.category]) ? BY_CATEGORY[x.category] : "invest");
   return STAGES.map(s => {
     const groups = s.groups.map(g => ({ g, items: posts.filter(x => groupOf(x) === g.key) }));
     return { stage: s, groups, items: groups.flatMap(x => x.items) };
@@ -82,9 +94,9 @@ async function fill(box) {
   const now = Date.now(), read = readSet(), map = arrange(posts);
   let count = 0, newest = 0;
   for (const m of map) {
-    const sec = box.querySelector(`.fmap-${m.stage.key}`), total = m.items.length, fold = total > SHOW + 1;
-    // 先讀的 3 篇：每個小分類輪流拿第 1 篇、再拿第 2 篇…，讓預覽涵蓋整關
-    const showIds = new Set();
+    const sec = box.querySelector(`.fmap-${m.stage.key}`), total = m.items.length, musts = m.items.filter(x => MUST.has(x.id)), fold = total > (musts.length || SHOW) + 1;
+    // 先露出必讀；這關還沒指定必讀時，每個小分類輪流拿第 1 篇、再拿第 2 篇…湊 3 篇
+    const showIds = new Set(musts.map(x => x.id));
     for (let r = 0; showIds.size < SHOW && m.groups.some(x => x.items[r]); r++) m.groups.forEach(x => { if (x.items[r] && showIds.size < SHOW) showIds.add(x.items[r].id); });
     let done = 0;
     for (const { g, items } of m.groups) {
@@ -92,7 +104,7 @@ async function fill(box) {
       items.forEach((x, k) => {
         const isRead = read.has(x.id), isNew = now - (x.publishedAt || 0) < NEW_DAYS * 864e5, hide = fold && !showIds.has(x.id);
         if (isRead) done++; count++; newest = Math.max(newest, x.publishedAt || 0);
-        ol.insertAdjacentHTML("beforeend", `<li value="${k + 1}" class="${isRead ? "read" : ""}${hide ? " more" : ""}"><a href="post.html?id=${encodeURIComponent(x.id)}">${esc(x.title)}</a>${x.visibility === "members" ? `<span class="fmap-b vip">🔒 VIP</span>` : ""}${isNew ? `<span class="fmap-b new">NEW</span>` : ""}${isRead ? `<span class="fmap-b ok">✓ 讀過</span>` : ""}</li>`);
+        ol.insertAdjacentHTML("beforeend", `<li value="${k + 1}" class="${isRead ? "read" : ""}${hide ? " more" : ""}"><a href="post.html?id=${encodeURIComponent(x.id)}">${esc(x.title)}</a>${MUST.has(x.id) ? `<span class="fmap-b must">⭐ 必讀</span>` : ""}${x.visibility === "members" ? `<span class="fmap-b vip">🔒 VIP</span>` : ""}${isNew ? `<span class="fmap-b new">NEW</span>` : ""}${isRead ? `<span class="fmap-b ok">✓ 讀過</span>` : ""}</li>`);
       });
       const gp = ol.closest(".fmap-group");
       if (!items.length) gp.remove(); else if (fold && !ol.querySelector("li:not(.more)")) gp.classList.add("more");
