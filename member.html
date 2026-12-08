@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208191753">
-<script src="config.js?v=20261208191753"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208193558">
+<script src="config.js?v=20261208193558"></script>
 </head>
 <body>
 <main><div class="wrap narrow" style="padding:32px 16px 48px" id="box"><div class="empty">載入中…</div></div></main>
 <script type="module">
-import { crestHTML, bindCrest } from "./assets/avatar.js?v=20261208191753";
-import { store } from "./assets/store.js?v=20261208191753";
-import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261208191753";
+import { crestHTML, bindCrest } from "./assets/avatar.js?v=20261208193558";
+import { store } from "./assets/store.js?v=20261208193558";
+import { header, footer, esc, fmtDate, cardTitle } from "./assets/ui.js?v=20261208193558";
 const CFG = window.BLOG_CONFIG;
 header("member"); footer();
 const box = document.getElementById("box");
@@ -92,7 +92,10 @@ store.onAuth(async u => {
     poll = setInterval(() => { if (!document.hidden) store.refreshUser().catch(() => { }); }, 30000);
     return;
   }
-  const posts = (await store.listPosts()).filter(p => p.visibility === "members");
+  const vipPosts = (await store.listPosts()).filter(p => p.visibility === "members");
+  // 我的藍圖六篇自成一區（照 1～6 排），不混進會員典藏
+  const isBp = p => (p.tags || []).includes("我的藍圖");
+  const blueprint = vipPosts.filter(isBp).sort((a, b) => a.id.localeCompare(b.id)), posts = vipPosts.filter(p => !isBp(p));
   // 主打區：最新一篇市場月報（沒有月報就放最新發布的）；其他照後台排的順序
   const when = p => p.publishedAt || p.createdAt || 0, newest = a => [...a].sort((x, y) => when(y) - when(x))[0];
   const report = newest(posts.filter(p => (p.tags || []).includes("市場月報"))), feat = report || newest(posts);
@@ -108,6 +111,7 @@ store.onAuth(async u => {
         ${CFG.bookingUrl ? `<a class="vx-book member-book" href="${esc(CFG.bookingUrl)}" target="_blank" rel="noopener">預約一對一諮詢</a>` : ""}</div>
     </div>
     ${u.advisor ? `<a class="vx-item vx-feat" href="advisor.html"><span class="vx-meta">邀請制</span><span class="vx-t">人脈管理顧問專區</span><span class="vx-go">進入 →</span></a>` : ""}
+    ${blueprint.length ? `<h2 class="vx-sec">我的藍圖</h2><p class="stamp" style="text-align:center">照順序填，填完一鍵複製給 Edward。</p>` + blueprint.map((p, i) => `<a class="vx-item vx-row" href="${href(p)}"><span class="vx-no" aria-hidden="true">${"①②③④⑤⑥"[i] || "・"}</span><span class="vx-body"><span class="vx-t">${esc((p.title || "").replace(/^我的藍圖\s*[①-⑥]\s*/, "").split("：")[0])}</span><span class="vx-meta">${esc(p.summary || "")}</span></span></a>`).join("") : ""}
     ${feat ? `<h2 class="vx-sec">${report ? "本期月報" : "最新發布"}</h2>
       <a class="vx-item vx-feat" href="${href(feat)}">${meta(feat)}<span class="vx-t">${vipTitle(feat)}</span><span class="vx-go">閱讀全文 →</span></a>` : `<h2 class="vx-sec">會員典藏</h2><p class="stamp" style="text-align:center">VIP 文章準備中，敬請期待。</p>`}
     ${rest.length ? `<h2 class="vx-sec">會員典藏</h2>` + rest.map((p, i) => `<a class="vx-item vx-row" href="${href(p)}"><span class="vx-no" aria-hidden="true">${roman(i + 1)}</span><span class="vx-body">${meta(p)}<span class="vx-t">${vipTitle(p)}</span></span></a>`).join("") : ""}`;
