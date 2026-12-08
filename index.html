@@ -32,6 +32,16 @@
     <div class="search"><input id="q" type="search" placeholder="搜尋文章：例如 勞保、退休、ETF…" aria-label="搜尋文章"><button type="button" class="hero-sort" id="sortFab" hidden title="拖曳調整文章順序（只有你看得到）" aria-label="拖曳調整文章順序"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v18M12 3l-3.5 3.5M12 3l3.5 3.5M12 21l-3.5-3.5M12 21l3.5-3.5M3 12h18M3 12l3.5-3.5M3 12l3.5 3.5M21 12l-3.5-3.5M21 12l-3.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>排序</span></button></div>
   </div></section>
   <div class="wrap">
+    <section class="start" id="start" aria-label="從哪裡開始看" hidden>
+      <a class="start-me" href="about.html">
+        <img src="images/about/edward.jpg" alt="Edward" width="60" height="60">
+        <span><b>我是 Edward</b><small>跟錢有關的問題，都可以找我！</small></span>
+        <em>認識我 →</em>
+      </a>
+      <p class="start-q">你現在在哪個階段？</p>
+      <div class="start-btns" id="startBtns"></div>
+      <ol class="start-list" id="startList" hidden></ol>
+    </section>
     <div class="home-top">
       <section class="mkt" id="mkt" aria-label="市場行情"></section>
       <a class="today-brief" id="todayBrief" href="brief.html" hidden></a>
@@ -84,6 +94,7 @@ function paint(list) {
   const next = listSig(list);
   if (paintedSig !== null && next === paintedSig) return;
   paintedSig = next;
+  renderStages();
   const cats = ["全部", ...new Set([...CFG.categories, ...posts.map(p => p.category)].filter(Boolean))].filter(c => c === "全部" || posts.some(p => p.category === c));
   // 排版：「全部」自己一列；其餘每列最多 4 個、平均分配（5→3+2、7→4+3、9→3+3+3）
   const rest = cats.filter(c => c !== "全部");
@@ -92,6 +103,21 @@ function paint(list) {
   document.getElementById("filters").innerHTML = chip("全部") + (rest.length ? `<div class="chip-grid" style="--cols:${cols}">${rest.map(chip).join("")}</div>` : "");
   render();
 }
+// 首頁三個入口：照人生階段推薦文章（清單在 config.js 的 stages）
+let stage = -1;
+function renderStages() {
+  const stages = (CFG.stages || []).map(s => ({ ...s, posts: s.ids.map(id => posts.find(p => p.id === id)).filter(Boolean) })).filter(s => s.posts.length);
+  document.getElementById("start").hidden = !stages.length;
+  document.getElementById("startBtns").innerHTML = stages.map((s, i) => `<button type="button" data-s="${i}" aria-expanded="${i === stage}"><i>${esc(s.icon)}</i>${esc(s.name)}</button>`).join("");
+  const box = document.getElementById("startList"), cur = stages[stage];
+  box.hidden = !cur;
+  box.innerHTML = cur ? cur.posts.map(p => `<li><a href="post.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></li>`).join("") : "";
+}
+document.getElementById("startBtns").addEventListener("click", e => {
+  const b = e.target.closest("[data-s]"); if (!b) return;
+  stage = stage === Number(b.dataset.s) ? -1 : Number(b.dataset.s);
+  renderStages();
+});
 function startSide() {
   if (sideStarted) return;
   sideStarted = true;

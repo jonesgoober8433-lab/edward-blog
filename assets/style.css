@@ -1117,3 +1117,21 @@ html.big-text .prose h3 { font-size: 22px; }
 html.big-text .prose blockquote { font-size: 19px; }
 html.big-text .prose table { font-size: 17px; }
 html.big-text .prose blockquote.note { font-size: 16px; }
+
+/* 首頁：自我介紹＋人生階段三入口（2026-12-08） */
+.start { margin: 18px 0; padding: 16px; background: var(--card); border: 1px solid var(--ln); border-radius: 16px; }
+.start-me { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.start-me img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; object-position: top; flex: none; }
+.start-me span { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.5; }
+.start-me b { font-family: var(--serif); font-size: 18px; }
+.start-me small { font-size: 13.5px; color: var(--mu); }
+.start-me em { font-style: normal; font-size: 13px; color: var(--mu); white-space: nowrap; }
+.start-q { margin: 14px 0 8px; font-weight: 700; text-align: center; }
+.start-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.start-btns button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--gold-soft); border: 1.5px solid transparent; border-radius: 12px; cursor: pointer; }
+.start-btns button i { font-style: normal; font-size: 22px; }
+.start-btns button[aria-expanded="true"] { border-color: var(--gold); }
+.start-list { margin: 12px 0 0; padding-left: 22px; }
+.start-list li { padding: 8px 0; border-bottom: 1px solid var(--ln); line-height: 1.6; }
+.start-list li:last-child { border-bottom: 0; }
+.start-list a { color: var(--ink); text-decoration: none; display: block; }
