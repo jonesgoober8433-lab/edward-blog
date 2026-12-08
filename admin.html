@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208191753">
-<script src="config.js?v=20261208191753"></script>
-<script src="assets/vendor/marked.min.js?v=20261208191753"></script>
-<script src="assets/vendor/purify.min.js?v=20261208191753"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208193558">
+<script src="config.js?v=20261208193558"></script>
+<script src="assets/vendor/marked.min.js?v=20261208193558"></script>
+<script src="assets/vendor/purify.min.js?v=20261208193558"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -66,6 +66,7 @@
         <p class="stamp" style="margin:0 0 6px" id="tidyInfo"></p>
         <div id="tidyList"></div>
       </div>
+      <p class="stamp" style="margin:12px 0 0">匯入 VIP 問卷檔（我的藍圖）<br><input type="file" id="bpFile" accept=".json" aria-label="選擇 VIP 問卷檔"></p>
       <div id="importBox" hidden style="border-top:1px solid var(--ln);margin-top:12px;padding-top:10px">
         <h2 style="font-size:16px;margin:0 0 4px">從 Notion 搬家</h2>
         <p class="stamp" style="margin:0 0 6px" id="importInfo"></p>
@@ -269,12 +270,12 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208191753";
-import { markDiff } from "./assets/diffmark.js?v=20261208191753";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208191753";
-import { tidyLines } from "./assets/tidy.js?v=20261208191753";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261208191753";
-import { initMedia } from "./assets/media.js?v=20261208191753";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208193558";
+import { markDiff } from "./assets/diffmark.js?v=20261208193558";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208193558";
+import { tidyLines } from "./assets/tidy.js?v=20261208193558";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261208193558";
+import { initMedia } from "./assets/media.js?v=20261208193558";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -1039,6 +1040,23 @@ ${currentMd()}`, "已複製給 AI 審閱 ✓（貼給 ChatGPT／Gemini／Claude 
       toast("新日期已套用 ✓");
     } catch (e) { toast(`第 ${n + 1} 篇失敗：${e.message}`, true); }
     $("redateBtn").disabled = false; await refresh(); checkRedate();
+  };
+
+  // 我的藍圖：題目不放公開程式庫，由管理員選本機的問卷檔匯入（只收 VIP 限定、標籤「我的藍圖」的文章）
+  $("bpFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const list = JSON.parse(await f.text());
+      if (!Array.isArray(list) || !list.every(p => /^blueprint-[1-6]$/.test(p.id) && p.visibility === "members" && (p.tags || []).includes("我的藍圖"))) throw new Error("這不是 VIP 問卷檔，沒有匯入");
+      const old = []; for (const p of list) if (await store.exists(p.id)) old.push(p.id);
+      if (old.length && !confirm(`有 ${old.length} 篇已經存在，用檔案內容蓋過去嗎？（你在後台改過的字會不見）`)) return;
+      for (const p of list) {
+        const was = old.includes(p.id) ? await store.getPost(p.id) : null, now = Date.now();
+        await store.savePost({ ...p, createdAt: was?.createdAt || now, publishedAt: was?.publishedAt || now, updatedAt: now });
+      }
+      toast(`已匯入 ${list.length} 篇 ✓`); await refresh();
+    } catch (err) { toast(err.message, true); }
+    finally { e.target.value = ""; }
   };
 
   let importList = [];
