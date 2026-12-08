@@ -698,6 +698,14 @@ html, body { overflow-x: clip; max-width: 100%; }   /* 全站只能上下捲，�
 .meta-box[open] { padding-bottom: 12px; }
 .meta-box > summary { cursor: pointer; padding: 8px 0; font-size: 14px; }
 .meta-box > summary span { color: var(--mu); margin-left: 10px; font-size: 13px; }
+/* 對照視窗的差異標示（2026-12-08） */
+.optnotes[hidden] { display: none; }
+.df-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; font-size: 14px; }
+.df-nav #dfLegend { color: var(--mu); margin-right: auto; }
+.df-line { background: color-mix(in srgb, #F2C230 28%, transparent); border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.df-line.df-cur { outline: 2px solid #C9891A; outline-offset: 2px; }
+mark.df-del { background: #C0392B; color: #fff; font-weight: 700; border-radius: 3px; padding: 0 4px; margin: 0 1px; }
+.df-br { display: inline-block; background: #C0392B; color: #fff; border-radius: 3px; padding: 0 4px; margin: 0 2px; font-size: .85em; line-height: 1.4; }
 /* 後台：中間拉 Bar 調整左右寬度 */
 .wide .admin { grid-template-columns: var(--side-w, 320px) 10px minmax(0, 1fr); gap: 10px; }
 .splitter { cursor: col-resize; align-self: stretch; position: relative; border-radius: 6px; min-height: 200px; }
