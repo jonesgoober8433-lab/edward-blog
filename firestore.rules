@@ -6,6 +6,7 @@ rules_version = '2';
 //   templates（模板）        → 只有管理員
 //   members（會員資料）      → 自己看自己、管理員看全部
 //   roles（誰是管理員）      → 只能自己讀自己；只能從 Firebase 主控台手動設定，網站改不了
+//   advisor（顧問專區內容）  → 只有「人脈管理顧問」和管理員能讀；只有管理員能寫
 //   reads（讀過的文章）      → 只有本人能讀寫，管理員也看不到
 //   pv（閱讀紀錄）           → 任何人只能新增一筆（哪篇、秒數、滑到幾 %、來源類別），只有管理員能讀與刪
 service cloud.firestore {
@@ -21,6 +22,15 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/roles/$(request.auth.uid)).data.admin == true;
     }
 
+    // 人脈管理顧問：要同時是核准會員，而且 advisor 是 true（只由 Notion 同步或管理員寫入）
+    function isAdvisor() {
+      return isMember() && get(/databases/$(db)/documents/members/$(request.auth.uid)).data.get('advisor', false) == true;
+    }
+
+    match /advisor/{id} {
+      allow read: if isAdmin() || isAdvisor();
+      allow write: if isAdmin();
+    }
     match /posts/{id} {
       allow read: if resource.data.status == 'published' || isAdmin();
       allow write: if isAdmin();
@@ -56,11 +66,14 @@ service cloud.firestore {
       allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
       // 註冊時只能建立「等候授權」的自己；不能自己把自己設成核准
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.approved == false && request.resource.data.status == 'pending';
+        && request.resource.data.approved == false && request.resource.data.status == 'pending'
+        && !('advisor' in request.resource.data);
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.approved == resource.data.approved
             && request.resource.data.status == resource.data.status
+            // 不能自己把自己變成顧問
+            && request.resource.data.get('advisor', false) == resource.data.get('advisor', false)
             // 「Email 已驗證」只有真的點過驗證信才能設成 true
             && (request.resource.data.get('emailVerified', false) == false || request.auth.token.email_verified == true));
       allow delete: if isAdmin();

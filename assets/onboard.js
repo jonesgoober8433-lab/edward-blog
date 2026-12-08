@@ -1,41 +1,50 @@
-// 登入後的歡迎流程：登記稱呼 → 比對 Notion 客戶名單 → VIP 歡迎動畫（Edward 2026-12-02）
-// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261208184449 的 notionSync）；網站裡不放任何金鑰或客戶名單。
+// 登入後的歡迎流程：登記稱呼 → 比對 Notion 客戶名單 → VIP／人脈管理顧問的歡迎視窗（Edward 2026-12-02、12-08）
+// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261208190433 的 notionSync）；網站裡不放任何金鑰或客戶名單。
 const CFG = window.BLOG_CONFIG || {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 let busy = false, latest = null, watching = false;
+const AWAY = 30 * 60e3; // 離開超過 30 分鐘再回來，算一次新的登入
 
 export async function mountOnboard(store, u, preview = "") {
   latest = u;
   if (/\/(login|preview)(\.html)?$/.test(location.pathname)) return;
-  // 管理員用身分預覽切到「VIP 客戶」時，播一次歡迎動畫給他看
+  // 管理員用身分預覽看歡迎視窗：第一次切過去看「首次版」，再切一次看「歡迎回來」
   if (u?.isAdmin) {
     try {
-      // 先切「一般會員」再切「VIP 客戶」＝看升級恭喜版
-      if (preview === "member") sessionStorage.setItem("eb-preview-member", "1");
-      if (preview === "vip" && !sessionStorage.getItem("eb-welcome-preview")) { sessionStorage.setItem("eb-welcome-preview", "1"); vipWelcome("小明", undefined, !!sessionStorage.getItem("eb-preview-member")); sessionStorage.removeItem("eb-preview-member"); }
-      if (preview !== "vip") sessionStorage.removeItem("eb-welcome-preview");
+      const last = sessionStorage.getItem("eb-welcome-preview") || "";
+      if ((preview === "vip" || preview === "advisor") && last !== preview) {
+        const seen = (sessionStorage.getItem("eb-welcome-seen") || "").split(",");
+        vipWelcome("小明", { role: preview, first: !seen.includes(preview) });
+        sessionStorage.setItem("eb-welcome-seen", [...new Set([...seen, preview])].join(","));
+      }
+      sessionStorage.setItem("eb-welcome-preview", preview);
     } catch (e) { }
     return;
   }
-  if (!u || busy) return;
+  if (!u) { try { Object.keys(localStorage).filter(k => k.startsWith("eb-seen:")).forEach(k => localStorage.removeItem(k)); } catch (e) { } return; } // 登出後再登入要重新歡迎
+  if (busy) return;
   busy = true;
   try {
-    const roleKey = "eb-role:" + u.uid, doneKey = "eb-vip-welcomed:" + u.uid;
-    const before = get(roleKey);          // 這台裝置上次看到的身份
+    const oldKey = "eb-vip-welcomed:" + u.uid; // 舊版看過 VIP 歡迎的人，不再當成第一次
     let nick = "", r = null;
     if (!u.nickname) {
       nick = await askNickname(u);
       if (nick) await store.setNickname(nick);
     }
     if (nick || u.emailVerified) r = await syncNotion(store, u, nick || u.nickname || "", !!nick);
-    if (nick || (r && r.ok && r.verified && r.vip !== u.approved)) u = await store.refreshUser() || u;
+    if (nick || (r && r.ok && r.verified && (r.vip !== u.approved || ("advisor" in r && r.advisor !== u.advisor)))) u = await store.refreshUser() || u;
     latest = u;
     if (!u.approved && u.emailVerified) watch(store);
-    if (!u.approved) { set(roleKey, "member"); set(doneKey, ""); return; } // 之後再升級會重新恭喜一次
-    set(roleKey, "vip");
-    if (!get(doneKey)) { set(doneKey, "1"); vipWelcome(u.nickname || u.name, undefined, before === "member" || !!(r && r.upgraded)); }
+    if (!u.approved) { set(oldKey, ""); if (u.welcomed) await store.setWelcomed(""); return; } // 之後再升級會重新歡迎一次
+    const role = u.advisor ? "advisor" : "vip", seenKey = "eb-seen:" + u.uid;
+    const [at, was] = (get(seenKey) || "").split("|");
+    set(seenKey, Date.now() + "|" + role);
+    if (was === role && Date.now() - Number(at) < AWAY) return; // 同一次逛網站，不重複跳
+    const first = u.welcomed !== role && !(role === "vip" && (u.welcomed === "advisor" || get(oldKey)));
+    if (u.welcomed !== role) await store.setWelcomed(role);
+    vipWelcome(u.nickname || u.name, { role, first });
   } catch (e) { console.warn("歡迎流程：", e); }
   finally { busy = false; }
 }
@@ -84,18 +93,25 @@ function askNickname(u) {
   });
 }
 
-// VIP 歡迎動畫：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261208184449 的 vipWelcome 選一款）
-export function vipWelcome(name, style = CFG.vipWelcome || "a", upgraded = false) {
-  const d = document.createElement("dialog"); d.className = "vipw vipw-" + style;
+// 歡迎視窗：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261208190433 的 vipWelcome 選一款）
+// role＝"vip" 或 "advisor"；first＝第一次拿到這個資格
+export function vipWelcome(name, { role = "vip", first = false, style = CFG.vipWelcome || "a" } = {}) {
+  document.querySelector("dialog.vipw")?.remove();
+  const adv = role === "advisor";
+  const d = document.createElement("dialog"); d.className = `vipw vipw-${style}${adv ? " vipw-adv" : ""}`;
   const dust = Array.from({ length: 36 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 30) / 10}s;--s:${4 + (i * 7) % 7}px;--t:${3 + (i * 11) % 20 / 10}s"></i>`).join("");
+  const line = first
+    ? (adv ? "謝謝你願意把重要的人<br>介紹給我" : "專屬內容<br>從今天起為你打開")
+    : (adv ? "很高興又見到你<br>我的合作夥伴" : "很高興又見到你<br>專屬內容都在這裡");
   d.innerHTML = `<div class="vipw-dust" aria-hidden="true">${dust}</div>
     <div class="vipw-curtain l" aria-hidden="true"></div><div class="vipw-curtain r" aria-hidden="true"></div>
-    <div class="vipw-card" tabindex="-1" autofocus><div class="vipw-k">VIP MEMBER</div><div class="vipw-crown" aria-hidden="true">♛</div>
-      <h2>${upgraded ? "恭喜你<br>升級為 VIP 會員" : "歡迎 VIP 貴賓"}</h2><p class="vipw-name">${esc(name)}</p><p class="vipw-sub">${upgraded ? "升級完成，專屬內容已經解鎖" : "專屬內容已經為你打開"}</p>
-      <a class="vipw-go" href="member.html">進入 VIP 專區</a><button type="button" class="vipw-x">先逛逛</button></div>`;
+    <div class="vipw-card" tabindex="-1" autofocus><div class="vipw-k">${adv ? "PARTNER ADVISOR" : "VIP MEMBER"}</div><div class="vipw-crown" aria-hidden="true">${adv ? "♛" : "✦"}</div>
+      <h2>${first ? "歡迎成為<br>我的合作夥伴" : "歡迎回來"}</h2><p class="vipw-name">${esc(name)}</p>
+      <p class="vipw-role"><small>尊榮資格</small><b>${adv ? "人脈管理顧問" : "VIP"}</b></p><p class="vipw-sub">${line}</p>
+      <a class="vipw-go" href="${adv ? "advisor.html" : "member.html"}">${adv ? "進入顧問專區" : "進入 VIP 專區"}</a><button type="button" class="vipw-x">先逛逛</button></div>`;
   const close = () => { d.close(); d.remove(); };
   d.querySelector(".vipw-x").onclick = close;
-  if (/\/member(\.html)?$/.test(location.pathname)) d.querySelector(".vipw-go").onclick = e => { e.preventDefault(); close(); };
+  if (location.pathname.replace(/\.html$/, "").endsWith(adv ? "/advisor" : "/member")) d.querySelector(".vipw-go").onclick = e => { e.preventDefault(); close(); };
   d.addEventListener("close", () => d.remove());
   document.body.append(d); d.showModal();
 }

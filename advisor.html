@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><meta name="theme-color" content="#FFFAF0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人脈管理顧問專區｜Edward 的 Blog</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=20261208190433">
+<script src="config.js?v=20261208190433"></script>
+</head>
+<body>
+<main><div class="wrap narrow" style="padding:28px 16px 48px"><div id="admin"></div><div id="box"><div class="empty">載入中…</div></div></div></main>
+<script src="assets/vendor/purify.min.js?v=20261208190433"></script>
+<script type="module">
+import { store } from "./assets/store.js?v=20261208190433";
+import { header, footer, toast } from "./assets/ui.js?v=20261208190433";
+import { wireAdvisor } from "./assets/advisor.js?v=20261208190433";
+header("advisor"); footer();
+const box = document.getElementById("box"), admin = document.getElementById("admin");
+let shown = "";
+// 內容放在資料庫（advisor/handbook），不是顧問的人資料庫直接拒絕給；這個公開檔案裡沒有任何顧問內容
+async function show() {
+  const doc = await store.getDoc("advisor", "handbook");
+  box.innerHTML = doc?.html
+    ? `<div class="adv">${window.DOMPurify.sanitize(doc.html, { SANITIZE_DOM: false })}</div>`
+    : `<div class="paywall"><h2 style="margin-top:0">內容準備中</h2><p>很快就會放上來。</p></div>`;
+  if (doc?.html) wireAdvisor(box);
+}
+store.onAuth(u => {
+  const key = u ? u.uid + "|" + u.advisor + "|" + u.isAdmin : "guest";
+  if (key === shown) return;   // 資料有小更新時不要重畫，免得填到一半的表單被清掉
+  shown = key;
+  admin.innerHTML = "";
+  if (!u?.advisor) {
+    box.innerHTML = `<div class="paywall"><h2 style="margin-top:0">這一區是邀請制</h2>
+      <p>受邀的人脈管理顧問<br>登入後才看得到。</p>
+      ${u ? `<a class="btn" href="index.html">回文章頁</a>` : `<a class="btn" href="login.html?next=advisor.html">會員登入</a>`}</div>`;
+    return;
+  }
+  if (u.isAdmin) {
+    admin.innerHTML = `<p class="msgbox" style="text-align:center">管理員：更新顧問內容<br><input type="file" id="file" accept=".html" aria-label="選擇顧問內容檔"></p>`;
+    admin.querySelector("#file").onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const html = await f.text();
+      if (!html.includes('data-advisor-content')) { toast("這不是顧問內容檔，沒有更新", true); return; }
+      try { await store.setDoc("advisor", "handbook", { html, updatedAt: Date.now() }); toast("顧問內容已更新 ✓"); await show(); }
+      catch (err) { toast(err.message, true); }
+    };
+  }
+  show();
+});
+</script>
+</body>
+</html>

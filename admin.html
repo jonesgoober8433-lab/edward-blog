@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208184449">
-<script src="config.js?v=20261208184449"></script>
-<script src="assets/vendor/marked.min.js?v=20261208184449"></script>
-<script src="assets/vendor/purify.min.js?v=20261208184449"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208190433">
+<script src="config.js?v=20261208190433"></script>
+<script src="assets/vendor/marked.min.js?v=20261208190433"></script>
+<script src="assets/vendor/purify.min.js?v=20261208190433"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -269,12 +269,12 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208184449";
-import { markDiff } from "./assets/diffmark.js?v=20261208184449";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208184449";
-import { tidyLines } from "./assets/tidy.js?v=20261208184449";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261208184449";
-import { initMedia } from "./assets/media.js?v=20261208184449";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208190433";
+import { markDiff } from "./assets/diffmark.js?v=20261208190433";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208190433";
+import { tidyLines } from "./assets/tidy.js?v=20261208190433";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261208190433";
+import { initMedia } from "./assets/media.js?v=20261208190433";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -652,7 +652,7 @@ function start() {
     $("members").innerHTML = q && !(pendS.length + okS.length + regQ.length)
       ? `<p class="stamp" style="margin:0">找不到符合「${esc($("memQ").value.trim())}」的會員</p>`
       : (pendS.length ? pendS.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button><button class="btn ghost sm" data-no="${m.uid}">一般會員</button></div>`)).join("") : q ? "" : `<p class="stamp" style="margin:0">目前沒有新註冊的會員</p>`)
-      + (ok.length ? group("ok", "VIP", ok.length, okS.length, okS.map(m => row(m, `<div class="acts"><span class="stamp">開通於 ${fmtTime(m.decidedAt)}</span></div><div class="acts"><button class="btn ghost sm" data-reset="${esc(m.email || "")}" title="客戶忘記密碼時用：Firebase 會寄信讓客戶自己設新密碼">🔑 寄重設密碼信</button><button class="btn ghost sm" data-no="${m.uid}">取消 VIP</button></div>`)).join("")) : "")
+      + (ok.length ? group("ok", "VIP", ok.length, okS.length, okS.map(m => row(m, `<div class="acts">${m.advisor ? `<span class="badge lock">人脈管理顧問</span>` : ""}<span class="stamp">開通於 ${fmtTime(m.decidedAt)}</span></div><div class="acts"><button class="btn ghost sm" data-reset="${esc(m.email || "")}" title="客戶忘記密碼時用：Firebase 會寄信讓客戶自己設新密碼">🔑 寄重設密碼信</button><button class="btn ghost sm" data-no="${m.uid}">取消 VIP</button></div>`)).join("")) : "")
       + (reg.length ? group("reg", "一般會員", reg.length, regQ.length, regPick + (regS.map(m => row(m, `<div class="acts"><button class="btn sm" data-ok="${m.uid}">設為 VIP</button></div>`)).join("") || `<p class="stamp" style="margin:6px 0 0">沒有符合的會員</p>`)) : "");
   }
   $("memQ").addEventListener("input", () => { if ($("memQ").value) setFold($("memQ").closest(".fold"), false); renderMembers(); });
