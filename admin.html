@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208082006">
-<script src="config.js?v=20261208082006"></script>
-<script src="assets/vendor/marked.min.js?v=20261208082006"></script>
-<script src="assets/vendor/purify.min.js?v=20261208082006"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261208100640">
+<script src="config.js?v=20261208100640"></script>
+<script src="assets/vendor/marked.min.js?v=20261208100640"></script>
+<script src="assets/vendor/purify.min.js?v=20261208100640"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -257,6 +257,7 @@
     </div>
     <div class="optnotes"><div><b>改了什麼</b><ul id="optChanges"></ul></div><div><b>⚠️ 請你查證</b><ul id="optChecks"></ul></div></div>
     <details class="fixes" id="optFixWrap" open><summary>🔍 查證修正（<span id="optFixN">0</span> 處）：改之前 → 改之後，附來源</summary><div id="optFixes"></div></details>
+    <div class="df-nav"><b id="dfCount"></b><span id="dfLegend"></span><button type="button" class="btn ghost sm" id="dfPrev">↑ 上一處</button><button type="button" class="btn ghost sm" id="dfNext">下一處 ↓</button></div>
     <div class="cmp"><div><div class="cmph">原文（目前網站上）</div><div class="prose" id="optOld"></div></div><div><div class="cmph new">優化版</div><div class="prose" id="optNew"></div></div></div>
   </dialog>
   <dialog id="dlgSave">
@@ -268,11 +269,12 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208082006";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208082006";
-import { tidyLines } from "./assets/tidy.js?v=20261208082006";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261208082006";
-import { initMedia } from "./assets/media.js?v=20261208082006";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208100640";
+import { markDiff } from "./assets/diffmark.js?v=20261208100640";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208100640";
+import { tidyLines } from "./assets/tidy.js?v=20261208100640";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261208100640";
+import { initMedia } from "./assets/media.js?v=20261208100640";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -945,8 +947,32 @@ ${currentMd()}`, "已複製給 AI 審閱 ✓（貼給 ChatGPT／Gemini／Claude 
     $("optFixWrap").hidden = true;
     $("optOld").innerHTML = md(p?.body || ""); $("optNew").innerHTML = md(curOpt.body);
     $("optApply").textContent = "套用斷句版"; document.querySelector("#dlgOpt .cmph.new").textContent = "斷句版";
-    $("dlgOpt").showModal(); $("dlgOpt").scrollTop = 0;
+    $("dlgOpt").showModal(); $("dlgOpt").scrollTop = 0; dfShow(true);
   });
+  // 差異標示：自動捲到第一處，左右兩邊一起跳
+  let dfHunks = [], dfAt = 0;
+  function dfGo(i) {
+    if (!dfHunks.length) return;
+    dfAt = (i + dfHunks.length) % dfHunks.length;
+    document.querySelectorAll("#dlgOpt .df-cur").forEach(x => x.classList.remove("df-cur"));
+    const h = dfHunks[dfAt];
+    h.all.forEach(x => x.classList.add("df-cur"));
+    [["optOld", h.old], ["optNew", h.neu]].forEach(([id, el]) => {
+      const pane = $(id).parentElement;
+      if (el) pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientHeight / 3;
+    });
+    $("dfCount").textContent = `不一樣的地方：第 ${dfAt + 1}／${dfHunks.length} 處`;
+  }
+  function dfShow(tidy) {
+    document.querySelector("#dlgOpt .optnotes").hidden = tidy;   // 斷句的說明每篇都一樣，收起來讓對照區大一點
+    dfHunks = markDiff($("optOld"), $("optNew"), { chars: tidy });
+    $("dfCount").textContent = "畫面上看不出差別（只有空白或排版符號）";
+    $("dfLegend").innerHTML = !dfHunks.length ? "" : tidy ? `<mark class="df-del">。</mark> 拿掉的標點　<span class="df-br">↵</span> 這裡會換行` : `黃底＝改過的行`;
+    $("dfPrev").hidden = $("dfNext").hidden = dfHunks.length < 2;
+    dfGo(0);
+  }
+  $("dfPrev").onclick = () => dfGo(dfAt - 1);
+  $("dfNext").onclick = () => dfGo(dfAt + 1);
   let curOpt = null;
   $("optList").addEventListener("click", async e => {
     if (e.target.id === "optAll") {
@@ -970,7 +996,7 @@ ${currentMd()}`, "已複製給 AI 審閱 ✓（貼給 ChatGPT／Gemini／Claude 
     $("optOld").innerHTML = `<p class="stamp"><b>摘要：</b>${esc(p?.summary || "")}</p>` + md(p?.body || "");
     $("optNew").innerHTML = `<p class="stamp"><b>摘要：</b>${esc(curOpt.summary)}</p>` + md(tidyLines(curOpt.body));
     $("optApply").textContent = "套用優化版"; document.querySelector("#dlgOpt .cmph.new").textContent = "優化版";
-    $("dlgOpt").showModal(); $("dlgOpt").scrollTop = 0;
+    $("dlgOpt").showModal(); $("dlgOpt").scrollTop = 0; dfShow(false);
   });
   $("optApply").onclick = async () => {
     try { await applyOpt(curOpt); toast("已套用 ✓"); $("dlgOpt").close(); await refresh(); curOpt.tidy ? checkTidy() : checkOpt(); if (cur?.id === curOpt.id) open(cur.id); }
