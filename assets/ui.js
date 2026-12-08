@@ -1,7 +1,7 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261208184449";
-import { mountOnboard } from "./onboard.js?v=20261208184449";
-import { autoBreak, roughMeasure } from "./title-break.js?v=20261208184449";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261208190433";
+import { mountOnboard } from "./onboard.js?v=20261208190433";
+import { autoBreak, roughMeasure } from "./title-break.js?v=20261208190433";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -27,7 +27,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261208184449 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261208190433 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -170,6 +170,7 @@ export function header(active = "") {
     // 順序：早報、文章、VIP、認識 Edward、後台（後台裡再分文章後台／早報後台）
     const links = [["brief.html", "早報", "brief"], ["index.html", "文章", "home"]];
     if (CFG.membersEnabled) links.push(["member.html", "VIP", "member"]);
+    if (u?.advisor) links.push(["advisor.html", "顧問", "advisor"]);
     links.push(["about.html", "認識 Edward", "about"]);
     if (u?.isAdmin) links.push(["admin.html", "後台", active === "badmin" ? "badmin" : "admin"]);
     el.querySelector("#nav").innerHTML = links.map(([h, t, k]) => `<a href="${h}" class="${k === active || (k === "badmin" && active === "badmin") ? "on" : ""}">${t}</a>`).join("");

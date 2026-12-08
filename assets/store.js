@@ -5,7 +5,7 @@
 // 正式模式另外把「公開已上線清單」寫進 eb-public-posts-v1（見 postcache.js）。
 // 草稿、排程、文章內文不會進那個快取，避免共用裝置把管理員畫面漏給下一個人。
 
-import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261208184449";
+import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261208190433";
 
 const CFG = window.BLOG_CONFIG || {};
 export const MODE = CFG.firebase ? "firebase" : "demo";
@@ -43,7 +43,7 @@ function demoStore() {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("edward-blog:" + s));
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
-  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { avatar: u.avatar || "", nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved", providers: u.google ? ["password", "google.com"] : ["password"], googleEmail: u.googleEmail || "" } : null; };
+  const me = () => { const u = db.users.find(u => u.uid === db.session); return u ? { avatar: u.avatar || "", nickname: u.nickname || "", uid: u.uid, email: u.email, name: u.name, isAdmin: u.role === "admin", joinedAt: u.joinedAt, status: u.role === "admin" ? "approved" : (u.status || "pending"), approved: u.role === "admin" || u.status === "approved", advisor: u.role === "admin" || (u.status === "approved" && !!u.advisor), welcomed: u.welcomed || "", providers: u.google ? ["password", "google.com"] : ["password"], googleEmail: u.googleEmail || "" } : null; };
   const emit = () => listeners.forEach(fn => fn(me()));
 
   return {
@@ -78,6 +78,7 @@ function demoStore() {
       if (!db.reads[u.uid][id]) { db.reads[u.uid][id] = Date.now(); save(); }
     },
     async setNickname(nickname) { const u = db.users.find(u => u.uid === db.session); if (u) { u.nickname = nickname; save(); } },
+    async setWelcomed(role) { const u = db.users.find(u => u.uid === db.session); if (u) { u.welcomed = role; save(); } },
     async getIdToken() { return ""; },
     async setAvatar(avatar) { const u = db.users.find(u => u.uid === db.session); if (u) { u.avatar = avatar; save(); } },
     async refreshUser() { emit(); return me(); },
@@ -113,7 +114,7 @@ function demoStore() {
     async listDocs(col) { return Object.entries(db.docs?.[col] || {}).map(([id, d]) => ({ id, ...d })); },
     async saveSettings(s) { db.settings = { ...(db.settings || {}), ...s }; save(); },
     async listMembers() { return db.users.filter(u => u.role !== "admin").map(u => ({ uid: u.uid, email: u.email, name: u.name, role: u.role, requestedAt: u.joinedAt, status: u.status || "pending", decidedAt: u.decidedAt, notionSynced: !!u.notionSynced })); },
-    async decideMember(uid, status) { const u = db.users.find(x => x.uid === uid); if (u) { u.status = status; u.decidedAt = Date.now(); save(); } },
+    async decideMember(uid, status) { const u = db.users.find(x => x.uid === uid); if (u) { u.status = status; if (status !== "approved") u.advisor = false; u.decidedAt = Date.now(); save(); } },
     async resetDemo() { localStorage.removeItem(KEY); try { localStorage.removeItem(KEY + "-media"); } catch (e) { } load(); emit(); },
     // 照片庫（示範模式：存在瀏覽器）
     async listMedia() { return [...(db.media || [])].sort((a, b) => b.createdAt - a.createdAt); },
@@ -183,11 +184,11 @@ async function firebaseStore() {
     const status = isAdmin ? "approved" : (m?.status || "pending");
     const providers = (u.providerData || []).map(p => p.providerId);
     const google = (u.providerData || []).find(p => p.providerId === "google.com");
-    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", avatar: String(m?.avatar || "").startsWith("data:image/jpeg;base64,") ? m.avatar : "", avatarAt: m?.avatarAt || 0, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", emailVerified: isAdmin || !!u.emailVerified, providers, googleEmail: google?.email || "" };
+    return { uid: u.uid, email: u.email, nickname: m?.nickname || "", avatar: String(m?.avatar || "").startsWith("data:image/jpeg;base64,") ? m.avatar : "", avatarAt: m?.avatarAt || 0, name: m?.name || u.displayName || (u.email || "").split("@")[0], isAdmin, status, approved: isAdmin || status === "approved", advisor: isAdmin || (status === "approved" && m?.advisor === true), welcomed: m?.welcomed || "", emailVerified: isAdmin || !!u.emailVerified, providers, googleEmail: google?.email || "" };
   }
   // 登入狀態確定後只通知一次。以前 ready() 跟 forEach 各叫一次，文章頁會把同一篇抓兩遍。
   let authGen = 0, authSettled = false, lastAuthKey;
-  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || "", u.avatarAt || 0, (u.providers || []).join(","), u.googleEmail || ""].join("|") : "";
+  const authKey = u => u ? [u.uid, u.isAdmin ? 1 : 0, u.approved ? 1 : 0, u.advisor ? 1 : 0, u.status || "", u.emailVerified ? 1 : 0, u.nickname || "", u.avatarAt || 0, (u.providers || []).join(","), u.googleEmail || ""].join("|") : "";
   function emitAuth() {
     const key = authKey(user);
     if (authSettled && key === lastAuthKey) return;
@@ -290,6 +291,11 @@ async function firebaseStore() {
         else await fs.setDoc(ref, { email: raw.email, name: raw.displayName || "", nickname, requestedAt: Date.now(), status: "pending", approved: false, emailVerified: false });
       } catch (e) { throw err(e); }
     },
+    // 記住歡迎過哪一種資格（換裝置也不會又當成第一次）
+    async setWelcomed(role) {
+      const raw = auth.currentUser; if (!raw) return;
+      try { await fs.updateDoc(fs.doc(db, "members", raw.uid), { welcomed: role }); if (user) user.welcomed = role; } catch (e) { }
+    },
     async getIdToken() { return auth.currentUser ? auth.currentUser.getIdToken(true) : ""; },
     async setAvatar(avatar) {
       const raw = auth.currentUser; if (!raw) return;
@@ -354,7 +360,7 @@ async function firebaseStore() {
     async getSettings() { try { const s = await fs.getDoc(fs.doc(db, "settings", "site")); return s.exists() ? s.data() : {}; } catch (e) { return {}; } },
     async saveSettings(s) { try { await fs.setDoc(fs.doc(db, "settings", "site"), s, { merge: true }); } catch (e) { throw err(e); } },
     async listMembers() { const s = await fs.getDocs(fs.collection(db, "members")); return s.docs.map(d => ({ uid: d.id, role: "member", ...d.data() })).sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0)); },
-    async decideMember(uid, status) { try { await fs.updateDoc(fs.doc(db, "members", uid), { status, approved: status === "approved", decidedAt: Date.now() }); } catch (e) { throw err(e); } },
+    async decideMember(uid, status) { try { await fs.updateDoc(fs.doc(db, "members", uid), { status, approved: status === "approved", decidedAt: Date.now(), ...(status === "approved" ? {} : { advisor: false }) }); } catch (e) { throw err(e); } },
     async resetDemo() { },
     // 照片庫（正式模式）：media＝縮圖與資訊（列表用）、mediaData＝壓縮後的原圖
     async listMedia() { const s = await fs.getDocs(fs.collection(db, "media")); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt); },
@@ -389,7 +395,7 @@ async function fbReady() {
   return _fbReal;
 }
 if (MODE === "firebase" && !deferFirebase) bootFirebase();
-const FB_METHODS = ["signInGoogle", "linkGoogle", "unlinkGoogle", "getReads", "markRead", "setNickname", "setAvatar", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
+const FB_METHODS = ["signInGoogle", "linkGoogle", "unlinkGoogle", "getReads", "markRead", "setNickname", "setAvatar", "setWelcomed", "getIdToken", "refreshUser", "signUp", "signIn", "signOut", "resetPassword", "resendVerification", "getPost", "searchText", "savePost", "deletePost", "reorder", "listTemplates", "saveTemplate", "deleteTemplate", "exists", "getDoc", "setDoc", "deleteDoc", "listDocs", "getSettings", "saveSettings", "listMembers", "decideMember", "resetDemo", "listMedia", "getMediaData", "saveMedia", "deleteMedia"];
 function firebaseFacade() {
   const queued = [];
   const call = name => async (...args) => (await fbReady())[name](...args);
@@ -437,7 +443,7 @@ export const store = MODE === "firebase" ? firebaseFacade() : demoStore();
 // 只換畫面，實際登入的帳號和資料庫權限都不變；只記在這個分頁，關掉就恢復。
 // ------------------------------------------------------------------
 const VIEW_KEY = "eb-view-as";
-export const VIEWS = [["", "管理員（原本）"], ["vip", "VIP 客戶"], ["member", "一般會員"], ["guest", "訪客（沒登入）"]];
+export const VIEWS = [["", "管理員（原本）"], ["advisor", "人脈管理顧問"], ["vip", "VIP 客戶"], ["member", "一般會員"], ["guest", "訪客（沒登入）"]];
 // 後台類頁面永遠用真的身分，才不會把自己鎖在外面
 export const isBackstage = typeof location !== "undefined" && /\/(admin|brief-admin|notify|preview)(\.html)?$/.test(location.pathname);
 export function viewAs() {
@@ -449,8 +455,8 @@ function asViewer(u) {
   const v = viewAs();
   if (!v || !u?.isAdmin) return u;
   if (v === "guest") return null;
-  const vip = v === "vip";
-  return { ...u, nickname: "小明", name: "王小明", email: "client@example.com", isAdmin: false, approved: vip, status: vip ? "approved" : "pending", emailVerified: vip };
+  const vip = v === "vip" || v === "advisor";
+  return { ...u, nickname: "小明", name: "王小明", email: "client@example.com", isAdmin: false, approved: vip, advisor: v === "advisor", status: vip ? "approved" : "pending", emailVerified: vip };
 }
 const _onAuth = store.onAuth.bind(store);
 store.onRealAuth = _onAuth;                       // 右下身分選單用：要知道真正登入的是誰
@@ -460,7 +466,7 @@ store.getPost = async id => {
   const p = await _getPost(id), v = viewAs();
   if (!p || !v || !store.current()?.isAdmin) return p;
   if (!isLive(p)) return null;
-  return p.visibility === "members" && v !== "vip" ? { ...p, body: null, locked: true } : p;
+  return p.visibility === "members" && v !== "vip" && v !== "advisor" ? { ...p, body: null, locked: true } : p;
 };
 
 // 內建模板（從 Edward 既有文章歸納，放在 templates/builtin.json，不能刪）
