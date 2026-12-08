@@ -1135,3 +1135,8 @@ html.big-text .prose blockquote.note { font-size: 16px; }
 .start-list li { padding: 8px 0; border-bottom: 1px solid var(--ln); line-height: 1.6; }
 .start-list li:last-child { border-bottom: 0; }
 .start-list a { color: var(--ink); text-decoration: none; display: block; }
+
+/* iPhone：輸入框的字小於 16px，點下去整頁會自動放大，之後就能左右滑 */
+@media (max-width: 820px), (pointer: coarse) {
+  input, select, textarea, .search input, .mem-head input { font-size: 16px; }
+}
