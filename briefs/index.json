@@ -20,7 +20,8 @@
     "2026-12-05",
     "2026-12-06",
     "2026-12-07",
-    "2026-12-08"
+    "2026-12-08",
+    "2026-12-09"
   ],
   "terms": [
     "權值股",
@@ -43,6 +44,7 @@
     "年化營收（Annualized Revenue Run Rate, ARR）",
     "10-Q財報（Form 10-Q）",
     "內部控制重大缺失（Material Weakness）",
-    "國安基金（National Stabilization Fund）"
+    "國安基金（National Stabilization Fund）",
+    "FedWatch（聯邦基金利率期貨工具）"
   ]
 }
