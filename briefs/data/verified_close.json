@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-08T16:31+08:00",
+ "updatedAt": "2026-12-09T09:15+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,19 +50,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 50420.61
+     "close": 50738.8
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 50420.61
+     "close": 50738.8
     }
    ],
    "errors": [],
-   "date": "2026-12-07",
-   "close": 50420.61,
-   "chg": -340.18,
-   "pct": -0.67
+   "date": "2026-12-08",
+   "close": 50738.8,
+   "chg": 318.19,
+   "pct": 0.63
   },
   {
    "name": "S&P 500",
@@ -71,19 +71,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 7222.54
+     "close": 7257.08
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 7222.54
+     "close": 7257.08
     }
    ],
    "errors": [],
-   "date": "2026-12-07",
-   "close": 7222.54,
-   "chg": -74.53,
-   "pct": -1.02
+   "date": "2026-12-08",
+   "close": 7257.08,
+   "chg": 34.54,
+   "pct": 0.48
   },
   {
    "name": "那斯達克",
@@ -92,19 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 23826.04
+     "close": 24026.11
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 23826.04
+     "close": 24026.1
     }
    ],
    "errors": [],
-   "date": "2026-12-07",
-   "close": 23826.04,
-   "chg": -360.74,
-   "pct": -1.49
+   "date": "2026-12-08",
+   "close": 24026.11,
+   "chg": 200.07,
+   "pct": 0.84
   },
   {
    "name": "費城半導體",
@@ -113,19 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 8991.85
+     "close": 8933.82
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 8991.85
+     "close": 8933.82
     }
    ],
    "errors": [],
-   "date": "2026-12-07",
-   "close": 8991.85,
-   "chg": -370.63,
-   "pct": -3.96
+   "date": "2026-12-08",
+   "close": 8933.82,
+   "chg": -58.03,
+   "pct": -0.65
   }
  ]
 }
