@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T19:34+08:00",
+ "updatedAt": "2026-12-09T19:59+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -116,14 +116,12 @@
      "close": 8933.82
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
+     "name": "CNBC",
+     "site": "cnbc.com",
      "close": 8933.82
     }
    ],
-   "errors": [
-    "CNBC：'last_time'"
-   ],
+   "errors": [],
    "date": "2026-12-08",
    "close": 8933.82,
    "chg": -58.03,
