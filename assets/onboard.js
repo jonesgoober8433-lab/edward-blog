@@ -1,5 +1,5 @@
 // 登入後的歡迎流程：登記稱呼 → 比對 Notion 客戶名單 → VIP／人脈管理顧問的歡迎視窗（Edward 2026-12-02、12-08）
-// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261208193558 的 notionSync）；網站裡不放任何金鑰或客戶名單。
+// 比對與寫入 Notion 由 Edward Google 帳號下的 Apps Script 處理（config.js?v=20261210144852 的 notionSync）；網站裡不放任何金鑰或客戶名單。
 const CFG = window.BLOG_CONFIG || {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -93,7 +93,7 @@ function askNickname(u) {
   });
 }
 
-// 歡迎視窗：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261208193558 的 vipWelcome 選一款）
+// 歡迎視窗：A 燙金卡翻面、B 金粉飄落、C 絲絨幕簾（config.js?v=20261210144852 的 vipWelcome 選一款）
 // role＝"vip" 或 "advisor"；first＝第一次拿到這個資格
 export function vipWelcome(name, { role = "vip", first = false, style = CFG.vipWelcome || "a" } = {}) {
   document.querySelector("dialog.vipw")?.remove();

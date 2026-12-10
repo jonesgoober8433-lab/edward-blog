@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=20261208193558">
-<script src="config.js?v=20261208193558"></script>
-<script src="assets/vendor/marked.min.js?v=20261208193558"></script>
-<script src="assets/vendor/purify.min.js?v=20261208193558"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261210144852">
+<script src="config.js?v=20261210144852"></script>
+<script src="assets/vendor/marked.min.js?v=20261210144852"></script>
+<script src="assets/vendor/purify.min.js?v=20261210144852"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
 </head>
@@ -25,7 +25,7 @@
       <div class="fold" data-fold="list">
       <div class="side-head"><h2 style="margin:0"><button type="button" class="fold-btn" aria-expanded="true">文章排序</button></h2><span style="display:flex;gap:6px"><button class="btn ghost sm" id="openDash" title="Blog 狀況總覽：AI 可見度、閱讀資料">📊 儀表板</button><button class="btn ghost sm" id="openBoard" title="拖曳文章，切換公開或 VIP">📂 公開／VIP</button><button class="btn sm" id="new">＋ 新文章</button></span></div>
       <div class="fold-body">
-      <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）<br>「置頂」永遠排最前面</p>
+      <p class="stamp" style="margin:0 0 8px">拖曳 ⠿ 或按 ▲▼ 調整順序（首頁由上到下）<br>「置頂」永遠排最前面<br>「⏰ 已預定」固定照上線時間排，最早的在最上面</p>
       <input id="filter" type="search" placeholder="找文章…" style="margin-bottom:8px">
       <div class="stf" id="stf" role="group" aria-label="依狀態篩選">
         <button type="button" data-st="all" class="on">全部 <i></i></button>
@@ -270,12 +270,12 @@
 </template>
 
 <script type="module">
-import { store, MODE, newId, isLive } from "./assets/store.js?v=20261208193558";
-import { markDiff } from "./assets/diffmark.js?v=20261208193558";
-import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261208193558";
-import { tidyLines } from "./assets/tidy.js?v=20261208193558";
-import { addSpecialRules } from "./assets/td-rules.js?v=20261208193558";
-import { initMedia } from "./assets/media.js?v=20261208193558";
+import { store, MODE, newId, isLive } from "./assets/store.js?v=20261210144852";
+import { markDiff } from "./assets/diffmark.js?v=20261210144852";
+import { header, footer, esc, fmtTime, cardTitle, md, toast, PALETTES, applyPalette, DARKS, applyDark, hydrateMedia, ytId, rememberMedia } from "./assets/ui.js?v=20261210144852";
+import { tidyLines } from "./assets/tidy.js?v=20261210144852";
+import { addSpecialRules } from "./assets/td-rules.js?v=20261210144852";
+import { initMedia } from "./assets/media.js?v=20261210144852";
 const CFG = window.BLOG_CONFIG;
 header("admin"); footer();
 const root = document.getElementById("root");
@@ -321,12 +321,16 @@ function start() {
     const stSel = document.querySelector("#stf .on")?.dataset.st || "all";
     const cnt = { all: posts.length, draft: 0, scheduled: 0, published: 0 }; posts.forEach(p => cnt[stateOf(p)]++);
     document.querySelectorAll("#stf [data-st]").forEach(b => b.querySelector("i").textContent = cnt[b.dataset.st]);
-    $("plist").innerHTML = posts.filter(p => (stSel === "all" || stateOf(p) === stSel) && (!v || (p.title + (p.tags || []).join(" ")).toLowerCase().includes(v))).map(p => `
-      <li draggable="true" data-id="${esc(p.id)}" class="${cur?.id === p.id ? "sel" : ""}">
-        <span class="grip" title="拖曳排序">⠿</span>
+    const list = posts.filter(p => (stSel === "all" || stateOf(p) === stSel) && (!v || (p.title + (p.tags || []).join(" ")).toLowerCase().includes(v)));
+    // 「已預定」固定照上線時間排（最早的在最上面），這一頁不提供手動排序
+    const byTime = stSel === "scheduled";
+    if (byTime) list.sort((a, b) => a.publishedAt - b.publishedAt);
+    $("plist").innerHTML = list.map(p => `
+      <li draggable="${!byTime}" data-id="${esc(p.id)}" class="${cur?.id === p.id ? "sel" : ""}">
+        ${byTime ? "" : `<span class="grip" title="拖曳排序">⠿</span>`}
         <div class="t"><b>${listTitle(p)}</b>
           <small>${STATE_LABEL(p)}${p.visibility === "members" ? "・會員" : ""}・更新 ${fmtTime(p.updatedAt)}</small></div>
-        <span class="mv"><button data-mv="-1" title="往上">▲</button><button data-mv="1" title="往下">▼</button></span>
+        ${byTime ? "" : `<span class="mv"><button data-mv="-1" title="往上">▲</button><button data-mv="1" title="往下">▼</button></span>`}
       </li>`).join("") || `<li class="stamp" style="cursor:default">還沒有文章</li>`;
   }
 

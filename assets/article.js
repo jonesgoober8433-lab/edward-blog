@@ -1,8 +1,8 @@
 // 文章頁畫面（正式文章頁 post.html 與後台裝置預覽 preview.html 共用）
-import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261208193558";
-import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261208193558";
-import { mountFillForm } from "./fillform.js?v=20261208193558";
-import { mountBlueprint } from "./blueprint.js?v=20261208193558";
+import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261210144852";
+import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261210144852";
+import { mountFillForm } from "./fillform.js?v=20261210144852";
+import { mountBlueprint } from "./blueprint.js?v=20261210144852";
 import { pickRelated } from "../tools/related.mjs";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
