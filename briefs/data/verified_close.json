@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T23:36+08:00",
+ "updatedAt": "2026-12-10T09:18+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,19 +50,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 50738.8
+     "close": 50735.17
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 50738.8
+     "close": 50735.17
     }
    ],
    "errors": [],
-   "date": "2026-12-08",
-   "close": 50738.8,
-   "chg": 318.19,
-   "pct": 0.63
+   "date": "2026-12-09",
+   "close": 50735.17,
+   "chg": -3.63,
+   "pct": -0.01
   },
   {
    "name": "S&P 500",
@@ -71,19 +71,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 7257.08
+     "close": 7258.07
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 7257.08
+     "close": 7258.07
     }
    ],
    "errors": [],
-   "date": "2026-12-08",
-   "close": 7257.08,
-   "chg": 34.54,
-   "pct": 0.48
+   "date": "2026-12-09",
+   "close": 7258.07,
+   "chg": 0.99,
+   "pct": 0.01
   },
   {
    "name": "那斯達克",
@@ -92,21 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 24026.11
+     "close": 24063.38
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 24026.1
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 24063.38
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-08 的數字"
-   ],
-   "date": "2026-12-08",
-   "close": 24026.11,
-   "chg": 200.07,
-   "pct": 0.84
+   "errors": [],
+   "date": "2026-12-09",
+   "close": 24063.38,
+   "chg": 37.27,
+   "pct": 0.16
   },
   {
    "name": "費城半導體",
@@ -115,21 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 8933.82
+     "close": 9228.14
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 8933.82
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 9228.14
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-08 的數字"
-   ],
-   "date": "2026-12-08",
-   "close": 8933.82,
-   "chg": -58.03,
-   "pct": -0.65
+   "errors": [],
+   "date": "2026-12-09",
+   "close": 9228.14,
+   "chg": 294.32,
+   "pct": 3.29
   }
  ]
 }
