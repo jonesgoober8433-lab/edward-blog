@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T20:16+08:00",
+ "updatedAt": "2026-12-11T23:15+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -95,12 +95,14 @@
      "close": 23334.34
     },
     {
-     "name": "CNBC",
-     "site": "cnbc.com",
+     "name": "Nasdaq",
+     "site": "nasdaq.com",
      "close": 23334.34
     }
    ],
-   "errors": [],
+   "errors": [
+    "CNBC：沒有 2026-12-10 的數字"
+   ],
    "date": "2026-12-10",
    "close": 23334.34,
    "chg": -729.04,
@@ -116,12 +118,14 @@
      "close": 8794.95
     },
     {
-     "name": "CNBC",
-     "site": "cnbc.com",
-     "close": 8794.94
+     "name": "Nasdaq",
+     "site": "nasdaq.com",
+     "close": 8794.95
     }
    ],
-   "errors": [],
+   "errors": [
+    "CNBC：沒有 2026-12-10 的數字"
+   ],
    "date": "2026-12-10",
    "close": 8794.95,
    "chg": -433.19,
