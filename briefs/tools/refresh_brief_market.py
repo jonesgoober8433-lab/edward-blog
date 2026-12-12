@@ -23,8 +23,39 @@ if not items:
 twd = next((x["date"] for x in items if x["name"] == "台股加權"), "")
 usd = next((x["date"] for x in items if x["name"] == "S&P 500"), "")
 new = [dict(x, asOf=f"台股 {twd}、美股 {usd}") for x in items]
+changed = False
 if [key(x) for x in d.get("market", [])] == [key(x) for x in new]:
-    print("今天早報的收盤數字已是最新"); raise SystemExit
-d["market"] = new
-json.dump(d, open(p, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-print("已更新今天早報的收盤數字：台股", twd, "美股", usd)
+    print("今天早報的收盤數字已是最新")
+else:
+    d["market"] = new
+    changed = True
+    print("已更新今天早報的收盤數字：台股", twd, "美股", usd)
+
+# 2026-12-12 補：文章裡的 index 區塊與大數字（number）也要跟雙來源核對檔一致。
+# 事故：12/12 費半大數字 +4.61%、道瓊漲跌方向都寫錯，只有收盤表被更新。
+# 規則：只動「已雙來源核對（verified）且日期相同」的指數；其他一律不碰。
+def fmt_pct(v): return ("+" if v > 0 else "") + f"{v}%"
+try:
+    V = {x["name"]: x for x in json.load(open(os.path.join(ROOT, "briefs", "data", "verified_close.json"), encoding="utf8"))["items"] if x.get("verified")}
+except Exception as e:
+    V = {}; print("讀不到核對檔，略過文章區塊同步：", e)
+for c in d.get("candidates", []):
+    for i in c.get("index", []):
+        v = V.get(i.get("name"))
+        md = v["date"][5:].replace("-", "/") if v else ""
+        if v and md == i.get("date"):
+            for k in ("close", "chg", "pct"):
+                if i.get(k) != v[k]:
+                    print(f"同步文章區塊 {c.get('id')} {i['name']}.{k}: {i.get(k)} → {v[k]}"); i[k] = v[k]; changed = True
+    n = c.get("number")
+    if n and str(n.get("value", "")).endswith("%"):
+        for i in c.get("index", []):
+            if i.get("name") in n.get("label", "") and i.get("pct") is not None:
+                nv = fmt_pct(i["pct"])
+                if n["value"] != nv:
+                    print(f"同步大數字 {c.get('id')} {i['name']}: {n['value']} → {nv}"); n["value"] = nv; changed = True
+                break
+if changed:
+    json.dump(d, open(p, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+else:
+    print("文章區塊與大數字都和核對檔一致")
