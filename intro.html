@@ -74,10 +74,23 @@ body.boring-on #ui .btn,body.boring-on #hint{color:#555;background:rgba(255,255,
 #vbar b{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;top:0;border-radius:50%;background:#F6E3C8;box-shadow:0 0 12px rgba(233,178,122,.9)}
 body.boring-on #vbar{background:rgba(0,0,0,.12);box-shadow:none}
 @media (max-width:760px){#vbar{right:6px;width:5px;height:50vh}#vbar b{width:12px;height:12px;margin:-6px 0 0 -6px}}
+/* 右上角音樂開關 */
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border-radius:50%;background:rgba(20,13,9,.6);color:var(--cream);border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;cursor:pointer;z-index:7}
+#snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd .on,#snd[aria-pressed="true"] .off{display:none}
+#snd[aria-pressed="true"] .on{display:inline}
+body.boring-on #snd{color:#555;background:rgba(255,255,255,.8);border-color:#ccc}
+.credit{color:#fff3e2;background:rgba(42,29,21,.72);border-radius:10px;padding:8px 12px;width:fit-content;max-width:100%}
+.credit a{color:inherit;pointer-events:auto}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<button id="snd" type="button" aria-pressed="false" aria-label="播放音樂" title="播放音樂">
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>
+</button>
+<audio id="bgm" src="assets/audio/george-street-shuffle.mp3" loop preload="none"></audio>
 <div id="fade"></div>
 <div id="text"></div>
 <div id="labels"></div>
@@ -92,6 +105,19 @@ body.boring-on #vbar{background:rgba(0,0,0,.12);box-shadow:none}
 <div id="vbar" aria-hidden="true"><i></i><b></b></div>
 <div id="scroller"></div>
 
+<script>
+/* 背景音樂：預設不出聲，訪客按右上角才播（瀏覽器也不允許沒互動就出聲） */
+(()=>{
+  const btn = document.getElementById('snd'), au = document.getElementById('bgm');
+  let want = false;
+  const paint = () => { const on = !au.paused; const t = on?'關閉音樂':'播放音樂'; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', t); btn.title = t; };
+  const play = () => au.play().catch(()=>{ paint(); });
+  btn.addEventListener('click', ()=>{ want = au.paused; want ? play() : au.pause(); });
+  au.addEventListener('play', paint);
+  au.addEventListener('pause', paint);
+  document.addEventListener('visibilitychange', ()=>{ if (document.hidden) au.pause(); else if (want) play(); });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -437,7 +463,7 @@ slides.push((()=>{
   let t=0; const bg0 = new THREE.Color(0x2a1a14), bg1 = new THREE.Color(0xe7a066);
   return { scene, cam,
     enter(){ t=0; cam.position.set(0,3,20); cam.lookAt(0,4,-50);
-      setText('<p class="t-eyebrow line" data-d="0" style="color:#5a2f10">下一步</p><p class="t-big line" data-d="1">先聊 20 分鐘</p><p class="t-lead line" data-d="2" style="color:#fff3e2">不推商品<span class="pc">，</span><br class="mb">先幫你看清楚自己卡在哪一格</p><div class="pills line" data-d="4"><a class="pill" href="https://jonesgoober8433-lab.github.io/edward-consult/" target="_blank" rel="noopener">預約諮詢</a><a class="pill" href="./">看 Edward 的 Blog</a></div>'); },
+      setText('<p class="t-eyebrow line" data-d="0" style="color:#5a2f10">下一步</p><p class="t-big line" data-d="1">先聊 20 分鐘</p><p class="t-lead line" data-d="2" style="color:#fff3e2">不推商品<span class="pc">，</span><br class="mb">先幫你看清楚自己卡在哪一格</p><div class="pills line" data-d="4"><a class="pill" href="https://jonesgoober8433-lab.github.io/edward-consult/" target="_blank" rel="noopener">預約諮詢</a><a class="pill" href="./">看 Edward 的 Blog</a></div><p class="t-note credit line" data-d="5">音樂：George Street Shuffle<br>Kevin MacLeod（<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>）<br><a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a> 授權，音量與檔案大小已調整</p>'); },
     update(dt){ t+=dt; const k = reduce?1:ease(t/5);
       sun.position.y = lerp(-6, 14, k); scene.background.copy(bg0).lerp(bg1,k); sunL.intensity = 1 + 2*k;
       for(let i=0;i<pos.count;i++){ const x=base[i*3], y=base[i*3+1]; pos.array[i*3+2] = Math.sin(x*.15+t)*.25 + Math.cos(y*.12+t*.8)*.25; } pos.needsUpdate = true; sea.geometry.computeVertexNormals(); }
