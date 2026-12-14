@@ -5,7 +5,7 @@
 // 正式模式另外把「公開已上線清單」寫進 eb-public-posts-v1（見 postcache.js）。
 // 草稿、排程、文章內文不會進那個快取，避免共用裝置把管理員畫面漏給下一個人。
 
-import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261214185809";
+import { fetchPublicPosts, fetchPublicPost, readPublicCache, writePublicCache } from "./postcache.js?v=20261215013906";
 
 const CFG = window.BLOG_CONFIG || {};
 export const MODE = CFG.firebase ? "firebase" : "demo";
@@ -173,7 +173,17 @@ async function firebaseStore() {
     if (!u) return null;
     let isAdmin = false, m = null;
     try { const r = await fs.getDoc(fs.doc(db, "roles", u.uid)); isAdmin = !!(r.exists() && r.data().admin); } catch (e) { }
-    if (!isAdmin) try { const r = await fs.getDoc(fs.doc(db, "members", u.uid)); m = r.exists() ? r.data() : null; } catch (e) { }
+    if (!isAdmin) try {
+      const ref = fs.doc(db, "members", u.uid), r = await fs.getDoc(ref);
+      m = r.exists() ? r.data() : null;
+      // Google 登入有時視窗回不來，帳號建了、會員資料沒建：後台看不到、VIP 也比對不到。下次打開網站就補建。
+      // 只補 Google 帳號；Email 註冊由 signUp 自己建（那邊才有填的全名）
+      const ids = (u.providerData || []).map(p => p.providerId);
+      if (!m && ids.includes("google.com") && !ids.includes("password")) {
+        const data = { email: u.email, name: u.displayName || "", requestedAt: Date.now(), status: "pending", approved: false, emailVerified: false, via: "google" };
+        await fs.setDoc(ref, data); m = data;
+      }
+    } catch (e) { }
     // 管理員沒有會員資料，頭貼另外放在 settings（放進 members 會混進後台會員名單）
     else try { const r = await fs.getDoc(fs.doc(db, "settings", "avatar-" + u.uid)); m = r.exists() ? r.data() : null; } catch (e) { }
     // 客戶點過驗證信後，下次登入時把「已驗證」記到會員資料（Edward 後台看得到）
