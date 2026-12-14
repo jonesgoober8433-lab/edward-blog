@@ -2,6 +2,7 @@
 // 用法：node tools/geo.mjs
 // 產生：
 //   p/<文章id>.html  每篇「公開、已上線」文章的靜態版（內文直接寫在網頁裡，AI 爬蟲不執行 JS 也讀得到）
+//   articles.html    全部公開文章的純連結目錄（首頁連到這裡，搜尋引擎才走得到靜態版）
 //   sitemap.xml      給搜尋引擎的網站目錄（指向靜態版，含最後更新日）
 //   llms.txt         給 AI 看的網站導覽（文章清單＋一句話摘要）
 // 安全界線：只處理 visibility=public 且已上線的文章；VIP／草稿／排程中一律不產生。
@@ -129,7 +130,7 @@ function page(p, all = []) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <script>
 // 真人用互動版（登入、勾選清單、預約按鈕都在那邊）；爬蟲與關掉 JS 的人留在這份純文字版。網址加 ?static 可停留在這頁。
-if (!/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent) && !/[?&]static/.test(location.search)) location.replace(${JSON.stringify(app)} + "&r=" + encodeURIComponent(document.referrer.split("/")[2] || "") + location.hash);
+if (!/bot|crawl|spider|slurp|facebookexternalhit|preview|google-inspectiontool|googleother/i.test(navigator.userAgent) && !/[?&]static/.test(location.search)) location.replace(${JSON.stringify(app)} + "&r=" + encodeURIComponent(document.referrer.split("/")[2] || "") + location.hash);
 </script>
 </head>
 <body>
@@ -143,6 +144,36 @@ ${tldr ? `<p class="prose"><strong>一句話答案：</strong>${esc(tldr)}</p>` 
 ${p.tags.length ? `<p class="stamp" style="margin-top:28px">標籤：${p.tags.map(t => "#" + esc(t)).join("　")}</p>` : ""}
 ${pickRelated(p, all).length ? `<section class="related"><h2>延伸閱讀</h2><ul>${pickRelated(p, all).map(r => `<li><a href="${encodeURIComponent(r.id)}.html"><b>${esc(r.title)}</b>${r.summary ? `<span>${esc(r.summary)}</span>` : ""}</a></li>`).join("")}</ul></section>` : ""}
 <aside class="author-box"><div><b>${esc(AUTHOR)}</b><span>${esc(AUTHOR_TITLE)}</span><p>${esc(TAGLINE)}　<a href="../about.html">認識 ${esc(AUTHOR)} →</a></p>${DISCLAIMER ? `<small>${esc(DISCLAIMER)}</small>` : ""}</div></aside>
+</article></main>
+</body>
+</html>
+`;
+}
+
+function articlesPage(posts) {
+  const by = new Map();
+  for (const p of posts) { const k = p.category || "其他"; if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
+  const desc = `${SITE}全部公開文章目錄：投資理財、保險規劃、社會保險與退休傳承。`;
+  return `<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全部文章目錄｜${esc(SITE)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${BASE}articles.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="stylesheet" href="assets/style.css${VER ? "?v=" + VER : ""}">
+<style>.prose li{text-wrap:pretty}</style>
+<script src="config.js${VER ? "?v=" + VER : ""}"></script>
+</head>
+<body>
+<main><article class="wrap narrow article">
+<p class="stamp"><a href="index.html">← ${esc(SITE)}</a></p>
+<h1>全部文章目錄</h1>
+<div class="prose">
+${[...by].map(([k, list]) => `<h2>${esc(k)}</h2>\n<ul>\n${list.map(p => `<li><a href="p/${encodeURIComponent(p.id)}.html">${esc(p.title)}</a></li>`).join("\n")}\n</ul>`).join("\n")}
+</div>
 </article></main>
 </body>
 </html>
@@ -172,7 +203,7 @@ ${[...by].map(([k, list]) => `### ${k}\n${list.map(line).join("\n")}`).join("\n\
 }
 
 function sitemap(posts) {
-  const top = ["", "about.html", "life-plan.html", "brief.html"].map(u => `  <url><loc>${BASE}${u}</loc></url>`);
+  const top = ["", "articles.html", "about.html", "life-plan.html", "brief.html"].map(u => `  <url><loc>${BASE}${u}</loc></url>`);
   const rows = posts.map(p => `  <url><loc>${BASE}p/${encodeURIComponent(p.id)}.html</loc><lastmod>${ymd(p.updatedAt)}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...top, ...rows].join("\n")}\n</urlset>\n`;
 }
@@ -184,6 +215,7 @@ fs.mkdirSync(dir, { recursive: true });
 const keep = new Set(posts.map(p => p.id + ".html"));
 for (const f of fs.readdirSync(dir)) if (f.endsWith(".html") && !keep.has(decodeURIComponent(f))) fs.rmSync(path.join(dir, f));   // 下架、改成 VIP 的文章，靜態版也跟著拿掉
 for (const p of posts) fs.writeFileSync(path.join(dir, p.id + ".html"), page(p, posts));
+fs.writeFileSync(path.join(root, "articles.html"), articlesPage(posts));
 fs.writeFileSync(path.join(root, "sitemap.xml"), sitemap(posts));
 fs.writeFileSync(path.join(root, "llms.txt"), llmsTxt(posts));
-console.log(`GEO：靜態文章頁 ${posts.length} 篇、sitemap.xml、llms.txt`);
+console.log(`GEO：靜態文章頁 ${posts.length} 篇、目錄頁、sitemap.xml、llms.txt`);
