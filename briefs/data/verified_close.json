@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T22:55+08:00",
+ "updatedAt": "2026-12-15T09:21+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,19 +50,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 48993.88
+     "close": 48499.55
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 48993.88
+     "close": 48499.55
     }
    ],
    "errors": [],
-   "date": "2026-12-11",
-   "close": 48993.88,
-   "chg": -154.71,
-   "pct": -0.31
+   "date": "2026-12-14",
+   "close": 48499.55,
+   "chg": -494.33,
+   "pct": -1.01
   },
   {
    "name": "S&P 500",
@@ -71,19 +71,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 7066.17
+     "close": 6984.58
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 7066.17
+     "close": 6984.58
     }
    ],
    "errors": [],
-   "date": "2026-12-11",
-   "close": 7066.17,
-   "chg": 19.6,
-   "pct": 0.28
+   "date": "2026-12-14",
+   "close": 6984.58,
+   "chg": -81.59,
+   "pct": -1.15
   },
   {
    "name": "那斯達克",
@@ -92,21 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 23587.96
+     "close": 23308.75
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 23587.96
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 23308.75
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-11 的數字"
-   ],
-   "date": "2026-12-11",
-   "close": 23587.96,
-   "chg": 253.62,
-   "pct": 1.09
+   "errors": [],
+   "date": "2026-12-14",
+   "close": 23308.75,
+   "chg": -279.21,
+   "pct": -1.18
   },
   {
    "name": "費城半導體",
@@ -115,21 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 9167.84
+     "close": 8886.08
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 9167.84
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 8886.08
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-11 的數字"
-   ],
-   "date": "2026-12-11",
-   "close": 9167.84,
-   "chg": 372.89,
-   "pct": 4.24
+   "errors": [],
+   "date": "2026-12-14",
+   "close": 8886.08,
+   "chg": -281.76,
+   "pct": -3.07
   }
  ]
 }
