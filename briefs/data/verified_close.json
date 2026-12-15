@@ -1,26 +1,23 @@
 {
- "updatedAt": "2026-12-15T09:21+08:00",
+ "updatedAt": "2026-12-16T00:59+08:00",
  "items": [
   {
    "name": "台股加權",
-   "verified": true,
+   "verified": false,
    "sources": [
     {
      "name": "證交所",
      "site": "twse.com.tw",
-     "close": 37028.17
-    },
-    {
-     "name": "Yahoo Finance",
-     "site": "finance.yahoo.com",
-     "close": 37028.17
+     "close": 36102.06
     }
    ],
-   "errors": [],
-   "date": "2026-12-14",
-   "close": 37028.17,
-   "chg": 213.78,
-   "pct": 0.58
+   "errors": [
+    "Yahoo Finance：沒有 2026-12-15 的數字"
+   ],
+   "date": "2026-12-15",
+   "close": 36102.06,
+   "chg": -926.11,
+   "pct": -2.5
   },
   {
    "name": "櫃買指數",
@@ -29,19 +26,19 @@
     {
      "name": "櫃買中心",
      "site": "tpex.org.tw",
-     "close": 286.98
+     "close": 280.77
     },
     {
      "name": "證交所即時行情",
      "site": "mis.twse.com.tw",
-     "close": 286.98
+     "close": 280.77
     }
    ],
    "errors": [],
-   "date": "2026-12-14",
-   "close": 286.98,
-   "chg": -3.72,
-   "pct": -1.28
+   "date": "2026-12-15",
+   "close": 280.77,
+   "chg": -6.21,
+   "pct": -2.16
   },
   {
    "name": "道瓊",
@@ -95,12 +92,14 @@
      "close": 23308.75
     },
     {
-     "name": "CNBC",
-     "site": "cnbc.com",
+     "name": "Nasdaq",
+     "site": "nasdaq.com",
      "close": 23308.75
     }
    ],
-   "errors": [],
+   "errors": [
+    "CNBC：沒有 2026-12-14 的數字"
+   ],
    "date": "2026-12-14",
    "close": 23308.75,
    "chg": -279.21,
@@ -116,12 +115,14 @@
      "close": 8886.08
     },
     {
-     "name": "CNBC",
-     "site": "cnbc.com",
+     "name": "Nasdaq",
+     "site": "nasdaq.com",
      "close": 8886.08
     }
    ],
-   "errors": [],
+   "errors": [
+    "CNBC：沒有 2026-12-14 的數字"
+   ],
    "date": "2026-12-14",
    "close": 8886.08,
    "chg": -281.76,
