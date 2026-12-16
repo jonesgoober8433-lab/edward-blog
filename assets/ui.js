@@ -290,9 +290,9 @@ export const TITLE_BREAKS = {
   "mb": "出國得流感，旅平險賠不賠？／3 個條件決定你拿不拿得到理賠"
  },
  "notify-cleanup-mwlt4w58": {
-  "t": "通知大掃除：截一張圖給 ChatGPT 或 Gemini，5 分鐘清掉奇怪通知",
-  "pc": "通知大掃除：截一張圖給／GPT 或 Gemini，／5 分鐘清掉奇怪通知",
-  "mb": "通知大掃除：／截一張圖給GPT 或 Gemini，／5 分鐘清掉奇怪通知"
+  "t": "AI 時代的手機大掃除：通知、Google 授權、AI 助理權限，一次清乾淨",
+  "pc": "AI 時代的手機大掃除：／通知、Google 授權、AI 助理權限／一次清乾淨",
+  "mb": "AI 時代的手機大掃除：／通知、Google 授權、AI 助理權限／一次清乾淨"
  },
  "q4-2026-12-16-vip-mwlxdjl4": "資產配置健檢表：／股債比例＋每年再平衡日曆",
  "q4-draft-pub-travel": {
