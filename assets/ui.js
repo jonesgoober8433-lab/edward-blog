@@ -1,7 +1,7 @@
 // 共用畫面零件：頁首、頁尾、日期、Markdown 轉換
-import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261215013906";
-import { mountOnboard } from "./onboard.js?v=20261215013906";
-import { autoBreak, roughMeasure } from "./title-break.js?v=20261215013906";
+import { store, MODE, VIEWS, viewAs, setViewAs, isBackstage } from "./store.js?v=20261216170412";
+import { mountOnboard } from "./onboard.js?v=20261216170412";
+import { autoBreak, roughMeasure } from "./title-break.js?v=20261216170412";
 const CFG = window.BLOG_CONFIG || {};
 export const PALETTES = [
   ["navy", "1｜海軍藍＋穩重金", "#14284B", "#D2B07A"],
@@ -27,7 +27,7 @@ export function applyDark(d, remember = true) {
   if (remember) try { localStorage.setItem("eb-site-dark", d); } catch (e) { }
 }
 const applyRemoteSettings = () => store.getSettings().then(s => { applyPalette(s.palette); applyDark(s.dark); }).catch(() => { });
-// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261215013906 已套過本機配色）
+// 文章頁、早報頁會先把頻寬留給公開內容，配色等 Firebase 啟動再補（config.js?v=20261216170412 已套過本機配色）
 if (window.__ebDeferFirebase && store.afterFirebase) store.afterFirebase(applyRemoteSettings);
 else applyRemoteSettings();
 export const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -290,9 +290,9 @@ export const TITLE_BREAKS = {
   "mb": "出國得流感，旅平險賠不賠？／3 個條件決定你拿不拿得到理賠"
  },
  "notify-cleanup-mwlt4w58": {
-  "t": "通知大掃除：截一張圖給 ChatGPT 或 Gemini，5 分鐘清掉奇怪通知",
-  "pc": "通知大掃除：截一張圖給／GPT 或 Gemini，／5 分鐘清掉奇怪通知",
-  "mb": "通知大掃除：／截一張圖給GPT 或 Gemini，／5 分鐘清掉奇怪通知"
+  "t": "AI 時代的手機大掃除：通知、Google 授權、AI 助理權限，一次清乾淨",
+  "pc": "AI 時代的手機大掃除：／通知、Google 授權、AI 助理權限／一次清乾淨",
+  "mb": "AI 時代的手機大掃除：／通知、Google 授權、AI 助理權限／一次清乾淨"
  },
  "q4-2026-12-16-vip-mwlxdjl4": "資產配置健檢表：／股債比例＋每年再平衡日曆",
  "q4-draft-pub-travel": {
