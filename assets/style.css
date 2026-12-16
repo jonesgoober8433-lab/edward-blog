@@ -776,6 +776,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .prose pre { position: relative; white-space: pre-wrap; word-break: break-word; background: var(--gold-soft); color: var(--ink); border-radius: 12px; padding: 44px 16px 14px; font-size: 15px; line-height: 1.75; overflow-x: auto; }
 .prose pre code { background: none; padding: 0; font: inherit; white-space: inherit; }
 .prose pre .pre-copy { position: absolute; top: 8px; right: 8px; }
+.prose pre.pre-one { padding: 14px 104px 14px 16px; }
+.prose pre.pre-one .pre-copy { top: 50%; transform: translateY(-50%); }
 
 /* 文章大標題：每行長度平均；有冒號就拆主標＋副標（2026-11-18） */
 .article h1 { text-wrap: balance; }
@@ -1225,3 +1227,15 @@ dialog.vipw.vipw-adv { background: radial-gradient(circle at 50% 35%, #1B3158, #
 .bp-note { font-size: .85rem; opacity: .75; }
 .bp-msg { font-weight: 700; min-height: 1.8em; margin: 8px 0; }
 .bp-next { display: inline-block; }
+
+/* 手機／平板最適化（2026-12-16 全站 375／768／1280 實測後補）：按鈕好按、小字看得清楚 */
+@media (max-width: 900px) {
+  .hdr-tools .btn.sm { min-height: 36px; display: inline-flex; align-items: center; }
+  .mkt-range button { min-height: 32px; }
+  .prose pre .pre-copy { min-height: 34px; }
+}
+@media (max-width: 600px) {
+  .booking small { font-size: 12.5px; }
+  .mkt small, .mkt-fine { font-size: 12px; }
+  a.stamp, .stamp a { display: inline-block; padding: 5px 0; }
+}
