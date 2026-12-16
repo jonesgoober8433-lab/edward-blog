@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-16T19:46+08:00",
+ "updatedAt": "2026-12-16T21:46+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -92,21 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 23308.75
+     "close": 23106.43
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 23308.75
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 23106.43
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-14 的數字"
-   ],
-   "date": "2026-12-14",
-   "close": 23308.75,
-   "chg": -279.21,
-   "pct": -1.18
+   "errors": [],
+   "date": "2026-12-15",
+   "close": 23106.43,
+   "chg": -202.32,
+   "pct": -0.87
   },
   {
    "name": "費城半導體",
@@ -115,21 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 8886.08
+     "close": 8840.19
     },
     {
-     "name": "Nasdaq",
-     "site": "nasdaq.com",
-     "close": 8886.08
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 8840.19
     }
    ],
-   "errors": [
-    "CNBC：沒有 2026-12-14 的數字"
-   ],
-   "date": "2026-12-14",
-   "close": 8886.08,
-   "chg": -281.76,
-   "pct": -3.07
+   "errors": [],
+   "date": "2026-12-15",
+   "close": 8840.19,
+   "chg": -45.89,
+   "pct": -0.52
   }
  ]
 }
