@@ -1,8 +1,8 @@
 // 文章頁畫面（正式文章頁 post.html 與後台裝置預覽 preview.html 共用）
-import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261216170412";
-import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261216170412";
-import { mountFillForm } from "./fillform.js?v=20261216170412";
-import { mountBlueprint } from "./blueprint.js?v=20261216170412";
+import { esc, fmtDate, fmtTime, md, readMins, hydrateMedia } from "./ui.js?v=20261216171841";
+import { mountMap, markRead, mountWhere } from "./finmap.js?v=20261216171841";
+import { mountFillForm } from "./fillform.js?v=20261216171841";
+import { mountBlueprint } from "./blueprint.js?v=20261216171841";
 import { pickRelated } from "../tools/related.mjs";
 
 const ICON_TOC = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`;
@@ -103,6 +103,17 @@ export function renderArticle(art, p, { CFG, next = null, loginNext = "", user =
     };
     pre.classList.add("has-copy"); pre.append(b);
   });
+  // 只有一行的短指令（例如網址）：複製鈕放在整段最右邊、上下置中；一行放不下才回到右上角（Edward 2026-12-16）
+  const fitCopy = () => art.querySelectorAll(".prose pre.has-copy").forEach(pre => {
+    const code = pre.querySelector("code") || pre, txt = code.textContent.replace(/\n+$/, "");
+    pre.classList.remove("pre-one");
+    if (txt.includes("\n")) return;
+    pre.classList.add("pre-one");
+    const lh = parseFloat(getComputedStyle(pre).lineHeight) || 26;
+    if (code.getBoundingClientRect().height > lh * 1.5) pre.classList.remove("pre-one");
+  });
+  fitCopy(); let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitCopy, 150); });
+  document.fonts?.ready.then(fitCopy);
   art.querySelectorAll(".prose img").forEach(img => !img.closest(".bookmark") && img.addEventListener("click", () => {
     const box = document.createElement("div"); box.className = "lightbox";
     box.innerHTML = `<img src="${img.src}" alt=""><p>${esc(img.alt || "")}　點一下關閉</p>`;
