@@ -69,21 +69,21 @@
    "verified": true,
    "sources": [
     {
-     "name": "Yahoo Finance",
+     "name": "Yahoo Finance（AP 收盤稿）",
      "site": "finance.yahoo.com",
-     "close": 6893.46
+     "close": 6974.08
     },
     {
-     "name": "CNBC",
-     "site": "cnbc.com",
-     "close": 6893.46
+     "name": "The Rio Times",
+     "site": "riotimesonline.com",
+     "close": 6974
     }
    ],
    "errors": [],
-   "date": "2026-12-15",
-   "close": 6893.46,
-   "chg": -91.12,
-   "pct": -1.3
+   "date": "2026-12-16",
+   "close": 6974.08,
+   "chg": 80.62,
+   "pct": 1.17
   },
   {
    "name": "那斯達克",
