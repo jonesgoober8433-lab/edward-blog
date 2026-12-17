@@ -23,7 +23,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 briefs/tools/market.py --write
+      # 防呆（2026-12-17）：美股四個指數日期不一致（資料來源還沒更新完），等 5 分鐘重抓，最多 6 次（約 25 分鐘）
+      # 起因：12/17 S&P 500 晚到，而 GitHub 又跳過後面的排程，早報一直停在舊數字
+      - name: 抓收盤數字
+        run: |
+          for i in 1 2 3 4 5 6; do
+            python3 briefs/tools/market.py --write
+            if python3 briefs/tools/us_fresh.py; then break; fi
+            if [ "$i" -lt 6 ]; then echo "第 $i 次：等 5 分鐘再抓"; sleep 300; else echo "::warning::美股收盤等了約 25 分鐘仍不一致，先用現有資料"; fi
+          done
       - name: 補進今天的早報
         run: python3 briefs/tools/refresh_brief_market.py
       - name: 存回 repo
