@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-17T09:17+08:00",
+ "updatedAt": "2026-12-17T11:27+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -69,14 +69,14 @@
    "verified": true,
    "sources": [
     {
-     "name": "Yahoo Finance（AP 收盤稿）",
+     "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
      "close": 6974.08
     },
     {
-     "name": "The Rio Times",
-     "site": "riotimesonline.com",
-     "close": 6974
+     "name": "CNBC",
+     "site": "cnbc.com",
+     "close": 6974.08
     }
    ],
    "errors": [],
