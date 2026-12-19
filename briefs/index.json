@@ -30,11 +30,10 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-19"
   ],
   "terms": [
-    "權值股",
-    "IPO(首次公開發行)",
     "融資追繳",
     "鎖定期(Lock-up Period)",
     "修正(Market Correction)",
@@ -63,6 +62,7 @@
     "折舊（Depreciation）",
     "年度低點（52-Week Low）",
     "重貼現率（Discount Rate）",
-    "預防性升息（Preemptive Rate Hike）"
+    "預防性升息（Preemptive Rate Hike）",
+    "爆量（Volume Spike）"
   ]
 }
