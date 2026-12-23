@@ -10,12 +10,25 @@ import json, sys, os, datetime, urllib.request, urllib.parse
 SYMS = [("台股加權", "^TWII"), ("S&P 500", "^GSPC"), ("那斯達克", "^IXIC"), ("道瓊", "^DJI"), ("費城半導體", "^SOX"), ("美元/台幣", "TWD=X")]
 UA = {"User-Agent": "Mozilla/5.0"}
 
+def fill_last_close(r, now=None):
+    """防呆（2026-12-23）：Yahoo 有時最新一天的開高低都有、只有收盤是空的，整天會被丟掉、退回前一天。
+    那一天已經收盤，就改用同一份資料裡的正式成交價（regularMarketPrice）補上；還在盤中不補。"""
+    m, ts, close = r["meta"], r.get("timestamp") or [], r["indicators"]["quote"][0]["close"]
+    if not ts or close[-1] is not None or not m.get("regularMarketPrice") or not m.get("regularMarketTime"): return
+    tz = datetime.timezone(datetime.timedelta(seconds=m.get("gmtoffset", 0)))
+    day = lambda t: datetime.datetime.fromtimestamp(t, tz).date()
+    now = now or datetime.datetime.now(tz)
+    if day(ts[-1]) != day(m["regularMarketTime"]): return
+    ended = now.date() > day(ts[-1]) or (now.date() == day(ts[-1]) and (now.hour, now.minute) >= (16, 30))
+    if ended: close[-1] = m["regularMarketPrice"]
+
 def chart(sym, rng, interval):
     u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={interval}"
     j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30))
     r = j["chart"]["result"][0]
     tz = datetime.timezone(datetime.timedelta(seconds=r["meta"].get("gmtoffset", 0)))
     q = r["indicators"]["quote"][0]
+    if interval == "1d": fill_last_close(r)
     return [(datetime.datetime.fromtimestamp(t, tz), c, o, h, lo) for t, c, o, h, lo in zip(r["timestamp"], q["close"], q["open"], q["high"], q["low"]) if c is not None]
 
 def twse_taiex():

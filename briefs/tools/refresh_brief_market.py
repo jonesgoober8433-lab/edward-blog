@@ -20,6 +20,21 @@ def key(x): return (x.get("name"), x.get("date"), x.get("close"))
 items = [x for x in L.get("items", []) if x.get("close") is not None]
 if not items:
     print("latest.json 沒有資料，略過"); raise SystemExit
+# 2026-12-23 補：四個美股指數「一起」停在前一天時，日期彼此一致，看不出落後。
+# 雙來源核對檔若已有更新的一天，就直接用核對過的收盤（開高低沒有核對，留空）。
+US = ("S&P 500", "那斯達克", "道瓊", "費城半導體")
+try:
+    newer = {x["name"]: x for x in json.load(open(os.path.join(ROOT, "briefs", "data", "verified_close.json"), encoding="utf8"))["items"]
+             if x.get("verified") and x["name"] in US}
+except Exception:
+    newer = {}
+for n, x in enumerate(items):
+    v = newer.get(x["name"])
+    if v and v["date"].replace("-", ".") > x.get("roc", ""):
+        print(f"收盤落後，改用核對檔 {x['name']}: {x.get('date')} → {v['date']}")
+        items[n] = {"name": x["name"], "open": None, "openChg": None, "high": None, "low": None, "close": v["close"],
+                    "prevClose": round(v["close"] - v["chg"], 2), "chg": v["chg"], "pct": v["pct"],
+                    "date": v["date"][5:].replace("-", "/"), "roc": v["date"].replace("-", ".")}
 twd = next((x["date"] for x in items if x["name"] == "台股加權"), "")
 usd = next((x["date"] for x in items if x["name"] == "S&P 500"), "")
 new = [dict(x, asOf=f"台股 {twd}、美股 {usd}") for x in items]
@@ -39,6 +54,14 @@ try:
     V = {x["name"]: x for x in json.load(open(os.path.join(ROOT, "briefs", "data", "verified_close.json"), encoding="utf8"))["items"] if x.get("verified")}
 except Exception as e:
     V = {}; print("讀不到核對檔，略過文章區塊同步：", e)
+# 美股文章的指數表若比最上面的行情舊，就換成同一天（台股下午會換成當天收盤，跟早上的文章不同天，不能動）
+fresh = {x["name"]: x for x in items if x["name"] in US}
+for c in d.get("candidates", []):
+    for n, i in enumerate(c.get("index", [])):
+        f = fresh.get(i.get("name"))
+        if f and f.get("roc", "") > i.get("roc", ""):
+            print(f"同步文章指數表 {c.get('id')} {i['name']}: {i.get('date')} → {f['date']}")
+            c["index"][n] = dict(f); changed = True
 for c in d.get("candidates", []):
     for i in c.get("index", []):
         v = V.get(i.get("name"))

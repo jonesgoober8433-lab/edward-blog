@@ -47,9 +47,14 @@ def mis_otc():
 
 def yahoo(sym):
     r = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=1mo&interval=1d")["chart"]["result"][0]
-    tz = datetime.timezone(datetime.timedelta(seconds=r["meta"].get("gmtoffset", 0)))
-    return {datetime.datetime.fromtimestamp(t, tz).date(): c
-            for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c is not None}
+    m = r["meta"]
+    tz = datetime.timezone(datetime.timedelta(seconds=m.get("gmtoffset", 0)))
+    out = {datetime.datetime.fromtimestamp(t, tz).date(): c
+           for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c is not None}
+    # 2026-12-23：最新一天的收盤偶爾是空的，用同一份資料的正式成交價補（還沒收盤的，後面 done() 會濾掉）
+    if m.get("regularMarketPrice") and m.get("regularMarketTime"):
+        out.setdefault(datetime.datetime.fromtimestamp(m["regularMarketTime"], tz).date(), m["regularMarketPrice"])
+    return out
 
 _cnbc = None
 def cnbc(sym):

@@ -1,7 +1,7 @@
 // 每日財經早報（給客戶看）：資料＝雲端排程產生的 briefs/data/日期.json ＋ Edward 在後台的勾選與微調（Firestore briefs/日期）
-import { store, MODE } from "./store.js?v=20261216171841";
-import { fetchPublicBriefs } from "./postcache.js?v=20261216171841";
-import { esc } from "./ui.js?v=20261216171841";
+import { store, MODE } from "./store.js?v=20261223191800";
+import { fetchPublicBriefs } from "./postcache.js?v=20261223191800";
+import { esc } from "./ui.js?v=20261223191800";
 
 const CFG = window.BLOG_CONFIG || {};
 export const CAT_STYLE = {
@@ -74,7 +74,7 @@ export function indexTable(x) {
   return `<div class="ix"><div class="ix-h"><b>${esc(x.name)}</b><small>${esc(x.roc || x.date || "")}${x.src ? "・" + esc(x.src) : ""}</small></div>
     <div class="ix-g">
       <div><small>現價</small><b>${fmtN(x.close)}</b><span class="ix-n">資料時間收盤</span></div>
-      <div><small>開盤</small><b>${fmtN(x.open)}</b><span class="${cls(x.openChg)}">${arrow(x.openChg)} ${fmtN(Math.abs(x.openChg ?? 0))}</span></div>
+      <div><small>開盤</small><b>${fmtN(x.open)}</b><span class="${cls(x.openChg)}">${x.openChg == null ? "" : arrow(x.openChg) + " " + fmtN(Math.abs(x.openChg))}</span></div>
       <div><small>漲跌</small><b class="${cls(x.chg)}">${arrow(x.chg)} ${fmtN(Math.abs(x.chg))}</b><span class="${cls(x.chg)}">${x.pct >= 0 ? "+" : "−"}${Math.abs(x.pct).toFixed(2)}%</span></div>
       <div><small>收盤</small><b>${fmtN(x.close)}</b><span class="ix-n">前收 ${fmtN(x.prevClose)}</span></div>
     </div></div>`;
