@@ -34,7 +34,8 @@
   "2026-12-19",
   "2026-12-20",
   "2026-12-21",
-  "2026-12-22"
+  "2026-12-22",
+  "2026-12-23"
  ],
  "terms": [
   "PCE物價指數（PCE, Personal Consumption Expenditures Price Index）",
@@ -67,6 +68,7 @@
   "VIX恐慌指數",
   "修正(Market Correction)",
   "快速納入條款（Fast Entry Rule）",
-  "月線（月移動平均線，Monthly Moving Average）"
+  "月線（月移動平均線，Monthly Moving Average）",
+  "出口管制（Export Control）"
  ]
 }
