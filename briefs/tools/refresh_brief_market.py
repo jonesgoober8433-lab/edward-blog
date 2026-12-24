@@ -27,6 +27,12 @@ if not items:
 # 2026-12-23 補：四個美股指數「一起」停在前一天時，日期彼此一致，看不出落後。
 # 雙來源核對檔若已有更新的一天，就直接用核對過的收盤（開高低沒有核對，留空）。
 US = ("S&P 500", "那斯達克", "道瓊", "費城半導體")
+# 2026-12-24 保險：美股當天的盤要到台灣隔天清晨才收，所以「跟早報同一天」的美股一定是盤中數字，不能放進來
+if any(x["name"] in US and x.get("roc", "").replace(".", "-") >= day for x in items):
+    keep = {x["name"]: x for x in d.get("market", []) if x["name"] in US and x.get("roc", "").replace(".", "-") < day}
+    print("美股還沒收盤，保留早報原本的收盤數字")
+    items = [keep.get(x["name"]) if x["name"] in US else x for x in items]
+    items = [x for x in items if x]
 try:
     newer = {x["name"]: x for x in json.load(open(os.path.join(ROOT, "briefs", "data", "verified_close.json"), encoding="utf8"))["items"]
              if x.get("verified") and x["name"] in US}

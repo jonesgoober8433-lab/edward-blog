@@ -22,6 +22,12 @@ def fill_last_close(r, now=None):
     ended = now.date() > day(ts[-1]) or (now.date() == day(ts[-1]) and (now.hour, now.minute) >= (16, 30))
     if ended: close[-1] = m["regularMarketPrice"]
 
+def closed(day, sym, now):
+    """這一天的盤收完了沒（now 是交易所當地時間）。2026-12-24 起因：美股開盤後重抓，把盤中數字當成收盤存進 4 天的早報。
+    匯率幾乎 24 小時交易，沒有收盤，不套用。"""
+    if sym.endswith("=X"): return True
+    return day < now.date() or (day == now.date() and (now.hour, now.minute) >= ((13, 45) if sym == "^TWII" else (16, 30)))
+
 def chart(sym, rng, interval):
     u = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range={rng}&interval={interval}"
     j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30))
@@ -29,7 +35,9 @@ def chart(sym, rng, interval):
     tz = datetime.timezone(datetime.timedelta(seconds=r["meta"].get("gmtoffset", 0)))
     q = r["indicators"]["quote"][0]
     if interval == "1d": fill_last_close(r)
-    return [(datetime.datetime.fromtimestamp(t, tz), c, o, h, lo) for t, c, o, h, lo in zip(r["timestamp"], q["close"], q["open"], q["high"], q["low"]) if c is not None]
+    rows = [(datetime.datetime.fromtimestamp(t, tz), c, o, h, lo) for t, c, o, h, lo in zip(r["timestamp"], q["close"], q["open"], q["high"], q["low"]) if c is not None]
+    if interval == "1d": rows = [x for x in rows if closed(x[0].date(), sym, datetime.datetime.now(tz))]
+    return rows
 
 def twse_taiex():
     """台股加權指數：證交所官方「每日開高低收」（MI_5MINS_HIST），回傳最近兩個交易日 (日期, 開, 高, 低, 收)"""
