@@ -113,6 +113,14 @@
 ### 6. 只保留一年
 - 刪除 `briefs/data/` 裡日期早於「今天往前 365 天」的檔案，`index.json` 也要一起移除這些日期。
 
+### 6-1. 數字核對關卡（2026-12-24 新增，沒過不能上傳）
+1. 執行 `python3 briefs/tools/check_brief.py --date DATE`，它會打開來源網頁，逐一核對數字。
+2. `⛔` 的每一則都要處理：回去查來源，把數字改對；改不對就整則刪掉（`picks` 和 `knowledge.from` 也要一起改）。**不可以為了過關而改來源網址、把數字寫模糊，或修改核對程式。**
+3. `⚠️ 內文這些數字在來源裡找不到`：逐一再查一次，查不到就把那個數字拿掉。「來源讀不到」可以保留。
+4. 改過任何一個字都要重跑，直到沒有 `⛔`，最後執行 `python3 briefs/tools/check_brief.py --date DATE --write`。
+5. 標籤（`number.label`）有寫日期時，數字一定要是那一天的。
+- 上傳後 GitHub 會再核對一次，沒過的新聞會自動拿掉勾選，原因寫在後台該則的「壞處」欄。
+
 ### 7. 驗證、上傳
 - 執行 `python3 -c "import json;json.load(open('briefs/data/DATE.json'));json.load(open('briefs/index.json'))"`，確認 JSON 格式正確。
 - 只 `git add` 這次動到的 `briefs/` 檔案，不能用 `git add -A`。

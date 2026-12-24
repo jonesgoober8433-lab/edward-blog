@@ -1,7 +1,7 @@
 """防呆：把今天（台灣時間）早報的 market 換成 latest.json 的最新收盤。
 GitHub 免費排程常延遲或跳過，雲端早報 09:00 可能讀到舊數字；
 早報一推上來就會觸發收盤工作流程，抓完新數字後由這支程式補進今天的早報。"""
-import json, os, sys, datetime, subprocess
+import json, os, re, sys, datetime, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # 指數收盤雙來源核對（Edward 個人早報用）；失敗只印訊息，不影響下面的補數字
 try:
@@ -16,6 +16,10 @@ L = json.load(open(os.path.join(ROOT, "briefs", "market", "latest.json"), encodi
 if not os.path.exists(p):
     print("今天的早報還沒產生，略過", day); raise SystemExit
 d = json.load(open(p, encoding="utf8"))
+def label_day(c):
+    """大數字的標籤寫明是哪一天（例如「費城半導體12/22單日跌幅」）就回 "12/22"，沒寫回空字串。"""
+    m = re.search(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])", (c.get("number") or {}).get("label", ""))
+    return f"{int(m[1]):02d}/{int(m[2]):02d}" if m else ""
 def key(x): return (x.get("name"), x.get("date"), x.get("close"))
 items = [x for x in L.get("items", []) if x.get("close") is not None]
 if not items:
@@ -59,7 +63,7 @@ fresh = {x["name"]: x for x in items if x["name"] in US}
 for c in d.get("candidates", []):
     for n, i in enumerate(c.get("index", [])):
         f = fresh.get(i.get("name"))
-        if f and f.get("roc", "") > i.get("roc", ""):
+        if f and f.get("roc", "") > i.get("roc", "") and label_day(c) != i.get("date"):   # 文章寫明講那一天，就保留那一天的表
             print(f"同步文章指數表 {c.get('id')} {i['name']}: {i.get('date')} → {f['date']}")
             c["index"][n] = dict(f); changed = True
 for c in d.get("candidates", []):
@@ -73,7 +77,9 @@ for c in d.get("candidates", []):
     n = c.get("number")
     if n and str(n.get("value", "")).endswith("%"):
         for i in c.get("index", []):
-            if i.get("name") in n.get("label", "") and i.get("pct") is not None:
+            # 2026-12-24 補：標籤寫明日期時，只能用同一天的數字。
+            # 事故：12/24 費半「12/22 跌幅 -4.57%」被換成 12/23 的 +1.75%；12/19 那斯達克也是。
+            if i.get("name") in n.get("label", "") and i.get("pct") is not None and label_day(c) in ("", i.get("date")):
                 nv = fmt_pct(i["pct"])
                 if n["value"] != nv:
                     print(f"同步大數字 {c.get('id')} {i['name']}: {n['value']} → {nv}"); n["value"] = nv; changed = True
@@ -82,3 +88,9 @@ if changed:
     json.dump(d, open(p, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 else:
     print("文章區塊與大數字都和核對檔一致")
+
+# 2026-12-24 補：數字核對關卡，一定放最後（上面改過數字也要重核）。沒過的新聞會拿掉勾選、不上線。
+sys.stdout.flush()
+r = subprocess.run([sys.executable, os.path.join(ROOT, "briefs", "tools", "check_brief.py"), "--date", day, "--write"], timeout=300)
+if r.returncode not in (0, 1):
+    print("::error::數字核對程式自己壞了，今天的早報沒有核對")
