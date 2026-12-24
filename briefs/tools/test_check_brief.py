@@ -17,6 +17,9 @@ class T(unittest.TestCase):
     def test_points(self):
         self.assertFalse(stop(brief("-1,396.36點", "台股加權12/23單日跌點")))
         self.assertTrue(stop(brief("-1,296.36點", "台股加權12/23單日跌點")))
+    def test_table_must_be_close(self):
+        row = {"name": "費城半導體", "date": "12/22", "roc": "2026.12.22", "close": 9662.64}
+        self.assertFalse(stop(brief(index=[row]))); self.assertTrue(stop(brief(index=[dict(row, close=9700.0)])))
     def test_key_number_missing(self): self.assertTrue(stop(brief("467億元", "累計金額")))
     def test_unread_source_is_not_error(self):
         r = k.check(brief("467億元", "累計金額"), H, {"u": (None, "HTTPError")})["c1"]

@@ -47,7 +47,7 @@ def history():
     for p in sorted(glob.glob(os.path.join(ROOT, "briefs", "data", "20??-??-??.json")))[-40:]:   # 那斯達克：用每天早報存下的收盤表
         with open(p, encoding="utf8") as f:
             for x in json.load(f).get("market", []):
-                if x.get("name") == "那斯達克" and x.get("roc") and x.get("pct") is not None:
+                if x.get("name") == "那斯達克" and x.get("pct") is not None and "" < x.get("roc", "").replace(".", "-") < os.path.basename(p)[:10]:   # 日期等於早報當天＝美股還在盤中，不是收盤
                     out["那斯達克"][x["roc"].replace(".", "-")] = (x["close"], x["chg"], x["pct"])
     try:                                       # 核對檔是雙來源，比較可信，有就蓋過去
         for x in load("briefs/data/verified_close.json")["items"]:
@@ -204,6 +204,10 @@ def check(d, hist, pages):
         for t in texts:
             stop += check_index(norm(t), day, hist)
         stop += check_direction(c)
+        for i in c.get("index", []):               # 文章裡的行情表：不能是盤中的半路數字
+            h = hist.get(i.get("name"), {}).get(str(i.get("roc", "")).replace(".", "-"))
+            if h and i.get("close") is not None and abs(i["close"] - h[0]) > 0.0003 * h[0]:
+                stop.append(f"行情表 {i['name']} {i.get('date')} 存 {i['close']:,.2f}，正式收盤是 {h[0]:,.2f}")
         for k in ("title", "facts", "why", "outlook"):
             m = re.search(ADVICE, c.get(k, ""))
             if m:

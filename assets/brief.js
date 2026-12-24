@@ -1,7 +1,7 @@
 // 每日財經早報（給客戶看）：資料＝雲端排程產生的 briefs/data/日期.json ＋ Edward 在後台的勾選與微調（Firestore briefs/日期）
-import { store, MODE } from "./store.js?v=20261223191800";
-import { fetchPublicBriefs } from "./postcache.js?v=20261223191800";
-import { esc } from "./ui.js?v=20261223191800";
+import { store, MODE } from "./store.js?v=20261224161553";
+import { fetchPublicBriefs } from "./postcache.js?v=20261224161553";
+import { esc } from "./ui.js?v=20261224161553";
 
 const CFG = window.BLOG_CONFIG || {};
 export const CAT_STYLE = {
@@ -94,11 +94,16 @@ export function marketTables(m = []) {
   return `<section class="bf-ixs"><h2 class="bf-ixs-h">📊 今日大盤</h2><div class="bf-ixs-g">${rows.map(indexTable).join("")}</div></section>`;
 }
 // 台股、美股的新聞一定附「現價／開盤／漲跌／收盤」表格（Edward 2026-11-19：放在文章內，不要全部擠在最上面）
-// 數字一律取 market（每天會被收盤防呆更新成最新），名稱以新聞的 index 為準；沒有 index 就依分類自動補
+// 名稱以新聞的 index 為準；沒有 index 就依分類自動補。數字取 market（每天會被收盤防呆更新成最新）
+// 2026-12-24 Edward：大數字的標籤寫明日期時（例如「費城半導體指數12/22單日跌幅」），表格改顯示同一天；找不到那天才用最新
 const AUTO_IDX = { 台股: ["台股加權"], 美股: ["S&P 500", "那斯達克", "道瓊"] };
+const labelDay = c => { const m = /(?:^|[^\d/])(\d{1,2})\/(\d{1,2})(?![\d/])/.exec(c.number?.label || ""); return m ? `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}` : ""; };
 export function itemTables(c, market = []) {
+  const day = labelDay(c), idx = c.index || [];
+  const on = (rows, n) => (rows || []).find(x => x.name === n && x.date === day && x.close != null);   // 同一天的，先用核對過的 market
+  const pick = n => (day && (on(market, n) || on(idx, n))) || (market || []).find(m => m.name === n) || idx.find(x => x.name === n);
   const want = (c.index || []).length ? c.index.map(x => x.name) : (AUTO_IDX[c.category] || []);
-  return want.map(n => (market || []).find(m => m.name === n) || (c.index || []).find(x => x.name === n)).filter(x => x && x.close != null);
+  return want.map(pick).filter(x => x && x.close != null);
 }
 // 今日財經小知識：一定連到今天某一則新聞（Edward 2026-11-27）
 // knowledge = {term, explain, example, from: 新聞 id, quote: 新聞裡出現這個概念的那句, today: 套回今天, takeaway: 一句話記住}
