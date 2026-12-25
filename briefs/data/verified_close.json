@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-24T15:31+08:00",
+ "updatedAt": "2026-12-25T09:17+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,19 +50,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 50106.46
+     "close": 50539.15
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 50106.46
+     "close": 50539.15
     }
    ],
    "errors": [],
-   "date": "2026-12-23",
-   "close": 50106.46,
-   "chg": 325.23,
-   "pct": 0.65
+   "date": "2026-12-24",
+   "close": 50539.15,
+   "chg": 432.69,
+   "pct": 0.86
   },
   {
    "name": "S&P 500",
@@ -71,19 +71,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 7378.44
+     "close": 7430.93
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 7378.44
+     "close": 7430.93
     }
    ],
    "errors": [],
-   "date": "2026-12-23",
-   "close": 7378.44,
-   "chg": 60.37,
-   "pct": 0.82
+   "date": "2026-12-24",
+   "close": 7430.93,
+   "chg": 52.49,
+   "pct": 0.71
   },
   {
    "name": "那斯達克",
@@ -92,19 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 25028.96
+     "close": 25187.15
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 25028.96
+     "close": 25187.15
     }
    ],
    "errors": [],
-   "date": "2026-12-23",
-   "close": 25028.96,
-   "chg": 282.98,
-   "pct": 1.14
+   "date": "2026-12-24",
+   "close": 25187.15,
+   "chg": 158.19,
+   "pct": 0.63
   },
   {
    "name": "費城半導體",
@@ -113,19 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 9831.27
+     "close": 9743.25
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 9831.26
+     "close": 9743.25
     }
    ],
    "errors": [],
-   "date": "2026-12-23",
-   "close": 9831.27,
-   "chg": 168.63,
-   "pct": 1.75
+   "date": "2026-12-24",
+   "close": 9743.25,
+   "chg": -88.02,
+   "pct": -0.9
   }
  ]
 }
