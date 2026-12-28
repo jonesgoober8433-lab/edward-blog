@@ -39,10 +39,10 @@
   "2026-12-24",
   "2026-12-25",
   "2026-12-26",
-  "2026-12-27"
+  "2026-12-27",
+  "2026-12-28"
  ],
  "terms": [
-  "物價指數連動調整（COLA, Cost-of-Living Adjustment）",
   "確定提撥制（Defined Contribution）",
   "費城半導體指數（SOX, Philadelphia Semiconductor Index）",
   "MSCI指數權重調整（MSCI Index Rebalancing）",
@@ -71,6 +71,7 @@
   "權值股（Heavyweight Stock）",
   "關稅（Tariff）",
   "公債殖利率（Bond Yield）",
-  "聖誕紅行情（Santa Claus Rally）"
+  "聖誕紅行情（Santa Claus Rally）",
+  "作帳行情（Window Dressing）"
  ]
 }
