@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T09:18+08:00",
+ "updatedAt": "2026-12-30T14:39+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -8,19 +8,19 @@
     {
      "name": "證交所",
      "site": "twse.com.tw",
-     "close": 38774.44
+     "close": 39075.91
     },
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 38774.44
+     "close": 39075.91
     }
    ],
    "errors": [],
-   "date": "2026-12-29",
-   "close": 38774.44,
-   "chg": 904.1,
-   "pct": 2.39
+   "date": "2026-12-30",
+   "close": 39075.91,
+   "chg": 301.47,
+   "pct": 0.78
   },
   {
    "name": "櫃買指數",
@@ -29,19 +29,19 @@
     {
      "name": "櫃買中心",
      "site": "tpex.org.tw",
-     "close": 300.75
+     "close": 299.96
     },
     {
      "name": "證交所即時行情",
      "site": "mis.twse.com.tw",
-     "close": 300.75
+     "close": 299.96
     }
    ],
    "errors": [],
-   "date": "2026-12-29",
-   "close": 300.75,
-   "chg": 11.88,
-   "pct": 4.11
+   "date": "2026-12-30",
+   "close": 299.96,
+   "chg": -0.79,
+   "pct": -0.26
   },
   {
    "name": "道瓊",
