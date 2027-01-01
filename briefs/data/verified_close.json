@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T14:34+08:00",
+ "updatedAt": "2027-01-01T09:17+08:00",
  "items": [
   {
    "name": "台股加權",
@@ -50,19 +50,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 49962.51
+     "close": 49520.78
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 49962.51
+     "close": 49520.78
     }
    ],
    "errors": [],
-   "date": "2026-12-30",
-   "close": 49962.51,
-   "chg": -493.43,
-   "pct": -0.98
+   "date": "2026-12-31",
+   "close": 49520.78,
+   "chg": -441.73,
+   "pct": -0.88
   },
   {
    "name": "S&P 500",
@@ -71,19 +71,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 7331.44
+     "close": 7265.61
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 7331.44
+     "close": 7265.61
     }
    ],
    "errors": [],
-   "date": "2026-12-30",
-   "close": 7331.44,
-   "chg": -61.96,
-   "pct": -0.84
+   "date": "2026-12-31",
+   "close": 7265.61,
+   "chg": -65.83,
+   "pct": -0.9
   },
   {
    "name": "那斯達克",
@@ -92,19 +92,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 24729.82
+     "close": 24493.17
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 24729.82
+     "close": 24493.17
     }
    ],
    "errors": [],
-   "date": "2026-12-30",
-   "close": 24729.82,
-   "chg": -206.51,
-   "pct": -0.83
+   "date": "2026-12-31",
+   "close": 24493.17,
+   "chg": -236.65,
+   "pct": -0.96
   },
   {
    "name": "費城半導體",
@@ -113,19 +113,19 @@
     {
      "name": "Yahoo Finance",
      "site": "finance.yahoo.com",
-     "close": 9491.35
+     "close": 9339.92
     },
     {
      "name": "CNBC",
      "site": "cnbc.com",
-     "close": 9491.35
+     "close": 9339.92
     }
    ],
    "errors": [],
-   "date": "2026-12-30",
-   "close": 9491.35,
-   "chg": -143.45,
-   "pct": -1.49
+   "date": "2026-12-31",
+   "close": 9339.92,
+   "chg": -151.43,
+   "pct": -1.6
   }
  ]
 }
