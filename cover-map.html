@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png"><meta name="theme-color" content="#FFFAF0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://jonesgoober8433-lab.github.io/edward-blog/cover-map.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Edward 的 Blog"><meta property="og:url" content="https://jonesgoober8433-lab.github.io/edward-blog/cover-map.html">
+<meta property="og:title" content="我家的保障缺口：哪一扇窗還沒亮？"><meta property="og:description" content="六扇窗是六個保障，有的點亮，沒亮的就是缺口。免註冊，資料只留在你的瀏覽器。">
+<meta property="og:image" content="https://jonesgoober8433-lab.github.io/edward-blog/assets/brand/og-blog.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>我家的保障缺口：點一點，看哪一扇窗還沒亮｜Edward 的 Blog</title>
+<meta name="description" content="六扇窗是六個保障，有的點亮，沒亮的就是缺口。免註冊，資料只留在你的瀏覽器。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=20270102110733">
+<script src="config.js?v=20270102110733"></script>
+<style>
+html,body{overflow-x:clip}
+.cv{max-width:1000px;margin:0 auto;padding:22px 16px 60px;text-wrap:pretty}
+.cv h1,.cv h2{font-family:var(--serif);text-wrap:balance;margin:0}
+.cv h1{font-size:30px;line-height:1.4;text-align:center}
+.cv .lead{margin:4px 0 14px;text-align:center;color:var(--mu);line-height:1.7}
+.cv .nw{white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.st{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:10px}
+.st p{margin:0;font-weight:700;font-size:17px;line-height:1.45}
+.st button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--ln);border-radius:99px;background:none;color:var(--mu);font:600 14px var(--sans);cursor:pointer}
+.house{display:block;width:100%;height:auto;border-radius:16px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.w{cursor:pointer;outline:none}
+.w .gl{fill:#2b3350;stroke:#56607f;stroke-width:5;transition:fill .35s}
+.w .bar{stroke:#56607f;stroke-width:4;transition:stroke .35s}
+.w .n{fill:#f3ecdd;font:700 34px var(--sans)}.w .s{fill:#b9c0d6;font:500 27px var(--sans)}
+.w .halo{opacity:0;transition:opacity .4s}
+.w.on .gl{fill:#ffdb85;stroke:#fff3cf}.w.on .bar{stroke:#eebd57}.w.on .n{fill:#3e2b1f}.w.on .s{fill:#6b4b1e}.w.on .halo{opacity:1}
+.w:focus-visible .gl{stroke:#fff;stroke-width:9}
+.ck{display:none}.w.on .ck{display:block}.w.on .ck g{animation:pop .4s cubic-bezier(.2,1.7,.4,1)}@keyframes pop{from{transform:scale(0)}}
+.door{fill:#5d4030;transition:fill .6s}.all .door{fill:#c98b45}
+.hint{margin:10px 0 0;text-align:center;font-size:14px;color:var(--mu);line-height:1.65}
+.ev h2{font-size:20px;margin-bottom:8px}
+.ev ul{list-style:none;margin:0;padding:0}
+.ev li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--ln);transition:opacity .3s}
+.ev li div{flex:1;min-width:0;line-height:1.5;font-weight:600}.ev li small{display:block;font-weight:500;font-size:14px;color:var(--mu)}
+.ev li b{flex:none;width:5.6em;text-align:center;padding:4px 0;border-radius:99px;font-size:14px;background:var(--gold-soft);color:var(--navy)}
+.ev li.on{opacity:.42}.ev li.on b{background:none}
+.un{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:14px;padding:8px 14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--card);color:var(--ink);font:700 16px/1.4 var(--sans);cursor:pointer}
+.un i{flex:none;width:24px;height:24px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--sans);color:transparent}
+.un[aria-pressed=true]{border-color:var(--gold);background:var(--gold-soft)}.un[aria-pressed=true] i{background:var(--gold);color:#fff}
+.un:focus-visible,.st button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.unt{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--gold-soft);line-height:1.75;font-size:15px}.unt a{color:var(--navy);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.go{margin-top:20px;border-radius:20px;padding:24px 18px;text-align:center;color:#fff8ea;background:linear-gradient(140deg,var(--hero-a),var(--hero-b))}
+.go h2{font-size:22px;line-height:1.5;color:#fff8ea}.go p{margin:6px 0 16px;line-height:1.8;opacity:.92}
+.go .bs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.go .btn{min-height:50px;padding:0 24px;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+.go button{min-height:50px;padding:0 20px;border:1px solid rgba(255,248,234,.5);border-radius:10px;background:none;color:#fff8ea;font:600 16px var(--sans);cursor:pointer}
+.fine{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mu);line-height:1.7}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:600px){.cv{padding:14px 16px 48px}.cv h1{font-size:24px}.cv .lead{font-size:15px;margin:2px 0 10px}.box{padding:12px;border-radius:18px}.st{margin-bottom:8px}.st p{font-size:16px}.go .bs>*{width:100%}}
+@media(prefers-reduced-motion:reduce){.w.on .ck g{animation:none}.w *,.door{transition:none}}
+</style>
+</head>
+<body>
+<main class="cv">
+  <h1>我家的保障缺口</h1>
+  <p class="lead">六扇窗，是六個保障<br>有的點亮，沒亮的就是缺口</p>
+  <div class="two">
+    <section class="box" aria-label="點亮已經有的保障">
+      <div class="st"><p id="now" aria-live="polite"></p><button type="button" id="reset" hidden>重來</button></div>
+      <svg class="house" id="house" viewBox="0 0 720 752" role="group" aria-label="一棟有六扇窗的房子，點窗戶可以開燈"></svg>
+      <p class="hint">公司的團保也可以點<br>但離職後通常就沒有了，要記得</p>
+    </section>
+    <div>
+      <section class="box ev"><h2>還沒亮的，遇到時怎麼辦？</h2><ul id="ev"></ul></section>
+      <button type="button" class="un" id="un" aria-pressed="false"><i aria-hidden="true">✓</i><span>我有保單，但不確定保了什麼</span></button>
+      <p class="unt" id="unt" hidden>很多人都這樣，先查清楚就好<br><a href="post.html?id=n-d2949ecaf61e">用「保險存摺」查出所有保單 →</a><br><a href="post.html?id=q4-draft-pub-medical6">看懂六大保障各賠什麼 →</a></p>
+    </div>
+  </div>
+  <section class="go"><h2 id="gt"></h2><p id="gp"></p><div class="bs"><a class="btn gold" id="book" href="#">預約免費諮詢 →</a><button type="button" id="copy">複製我的結果</button></div></section>
+  <p class="fine">（只幫你盤點，不是投保建議<span class="nw">；理賠以保單條款為準</span>）<br>你點的內容只留在自己的瀏覽器，不會上傳</p>
+</main>
+<script type="module">
+import { header, footer } from "./assets/ui.js?v=20270102110733";
+header(""); footer();
+// 六格與說法照 Edward 的〈六大保障一次看懂〉。順序也照文章：醫療、意外 → 重大傷病、癌症 → 失能長照、壽險
+const W = [
+  ["med", "醫療險", "醫院帳單", "住院、開刀，要自費", "醫院的帳單，誰來付？"],
+  ["acc", "意外險", "突發事故", "騎車、跌倒受了傷", "看醫生和休養的錢從哪來？"],
+  ["ill", "重大傷病", "收入中斷", "生了大病，要休息很久", "沒上班的日子，生活費夠嗎？"],
+  ["can", "癌症險", "長期治療", "確診癌症，要長期治療", "一次又一次的療程，撐得住嗎？"],
+  ["dis", "失能／長照", "需要照顧", "不能自理，要人照顧", "每個月的照顧費，誰負擔？"],
+  ["life", "壽險", "留給家人", "我不在了", "房貸和家人的生活怎麼辦？"]];
+const KEY = "edward-cover-v1", $ = i => document.getElementById(i), house = $("house");
+let on = new Set(), un = false;
+try { const s = JSON.parse(localStorage.getItem(KEY)) || {}; on = new Set((s.on || []).filter(k => W.some(w => w[0] === k))); un = !!s.un; } catch (e) { }
+const star = [[60, 60], [150, 120], [110, 190], [600, 50], [662, 128], [560, 110], [250, 40], [680, 210], [36, 268]];
+house.innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2340"/><stop offset="1" stop-color="#3d4668"/></linearGradient><radialGradient id="lamp"><stop offset="0" stop-color="#ffdf94" stop-opacity=".55"/><stop offset="1" stop-color="#ffdf94" stop-opacity="0"/></radialGradient></defs>
+<rect width="720" height="752" fill="url(#sky)"/>${star.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 3 : 5}" fill="#f5e6bd" opacity=".8"/>`).join("")}
+<rect x="520" y="66" width="52" height="96" fill="#6b4a38"/><path d="M360 24L704 212H16z" fill="#7a5238"/><path d="M360 24L704 212H16z" fill="none" stroke="#9a6d4c" stroke-width="8" stroke-linejoin="round"/>
+<circle class="att" cx="360" cy="142" r="34" fill="#2b3350" stroke="#9a6d4c" stroke-width="7"/><path d="M360 108v68M326 142h68" stroke="#9a6d4c" stroke-width="5"/>
+<rect x="44" y="212" width="632" height="468" fill="#4a3426"/>
+${W.map((w, i) => { const x = 62 + (i % 3) * 203, y = 234 + (i / 3 | 0) * 222, c = x + 95;
+  return `<g class="w" data-k="${w[0]}" role="button" tabindex="0" aria-label="${w[1]}：${w[2]}"><circle class="halo" cx="${c}" cy="${y + 97}" r="150" fill="url(#lamp)"/><rect class="gl" x="${x}" y="${y}" width="190" height="196" rx="14"/><path class="bar" d="M${x + 4} ${y + 72}H${x + 186}M${c} ${y + 4}V${y + 72}"/><text class="n" x="${c}" y="${y + 123}" text-anchor="middle">${w[1]}</text><text class="s" x="${c}" y="${y + 164}" text-anchor="middle">${w[2]}</text><g class="ck" transform="translate(${c} ${y + 38})"><g><circle r="31" fill="#3f9457" stroke="#fff" stroke-width="6"/><path d="M-14 1l10 11 18-21" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>`; }).join("")}
+<rect y="680" width="720" height="72" fill="#8a6a4c"/><rect y="680" width="720" height="8" fill="#a98562"/><text x="360" y="727" text-anchor="middle" fill="#fff6e4" style="font:600 27px var(--sans)">地基：健保、勞保等社會保險</text>`;
+function paint() {
+  const miss = W.filter(w => !on.has(w[0])), n = miss.length;
+  house.querySelectorAll(".w").forEach(g => { const v = on.has(g.dataset.k); g.classList.toggle("on", v); g.setAttribute("aria-pressed", v); });
+  house.classList.toggle("all", !n);
+  house.querySelector(".att").setAttribute("fill", n ? "#2b3350" : "#ffdb85");
+  $("now").innerHTML = n === 6 ? "已經有的，點一下開燈" : n ? `還有 ${n} 扇沒亮` : "六扇窗都亮了";
+  $("reset").hidden = n === 6 && !un;
+  $("ev").innerHTML = W.map(w => `<li class="${on.has(w[0]) ? "on" : ""}"><div>${w[3]}<small>${w[4]}</small></div><b>${on.has(w[0]) ? "✓ 有了" : w[1]}</b></li>`).join("");
+  $("un").setAttribute("aria-pressed", un); $("unt").hidden = !un;
+  $("gt").textContent = un ? "把保單帶來，一起看懂" : n ? "哪一扇要先點亮？" : "都有了，那額度夠嗎？";
+  $("gp").innerHTML = (un ? "先弄清楚手上有什麼<br>再決定要不要調整" : n ? "每個家的順序都不一樣<br>要看收入、家人和房貸" : "有買，不一定剛好夠用<br>也可能有重複的地方");
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: [...on], un })); } catch (e) { } paint(); };
+const tap = g => { const k = g.dataset.k; on.has(k) ? on.delete(k) : on.add(k); save(); };
+house.onclick = e => { const g = e.target.closest(".w"); if (g) tap(g); };
+house.onkeydown = e => { const g = e.target.closest(".w"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tap(g); } };
+$("un").onclick = () => { un = !un; save(); };
+$("reset").onclick = () => { on.clear(); un = false; save(); };
+$("book").href = window.BLOG_CONFIG.bookingUrl;
+$("copy").onclick = async e => { const b = e.currentTarget, l = f => W.filter(f).map(w => w[1]).join("、") || "無";
+  const t = `我家的保障缺口\n已經有：${l(w => on.has(w[0]))}\n還沒有：${l(w => !on.has(w[0]))}${un ? "\n有保單，但不確定保了什麼" : ""}`;
+  let ok = true; try { await navigator.clipboard.writeText(t); } catch (x) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
+  b.textContent = ok ? "✓ 已複製，貼給 Edward" : "沒有複製成功，再按一次"; setTimeout(() => b.textContent = "複製我的結果", 2200); };
+paint();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // 每日財經早報（給客戶看）：資料＝雲端排程產生的 briefs/data/日期.json ＋ Edward 在後台的勾選與微調（Firestore briefs/日期）
-import { store, MODE } from "./store.js?v=20261224161553";
-import { fetchPublicBriefs } from "./postcache.js?v=20261224161553";
-import { esc } from "./ui.js?v=20261224161553";
+import { store, MODE } from "./store.js?v=20270102110733";
+import { fetchPublicBriefs } from "./postcache.js?v=20270102110733";
+import { esc } from "./ui.js?v=20270102110733";
 
 const CFG = window.BLOG_CONFIG || {};
 export const CAT_STYLE = {

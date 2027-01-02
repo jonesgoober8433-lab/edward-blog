@@ -1134,6 +1134,15 @@ html.big-text .prose blockquote.note { font-size: 16px; }
 .plan-entry b { font-family: var(--serif); font-size: 18px; }
 .plan-entry small { font-size: 13.5px; color: var(--mu); }
 .plan-entry em { font-style: normal; font-size: 13px; color: var(--mu); white-space: nowrap; }
+/* 首頁小工具：保障缺口、人生目標試算（2027-01-02），多一個就多一格 */
+.tools { margin: 18px 0; padding: 16px; background: var(--card); border: 1px solid var(--ln); border-radius: 16px; }
+.tools h2 { margin: 0 0 12px; font-size: 18px; text-align: center; }
+.tool-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tool-row a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; text-align: center; line-height: 1.45; color: var(--ink); text-decoration: none; background: var(--gold-soft); border: 1.5px solid transparent; border-radius: 12px; }
+.tool-row a:hover, .tool-row a:focus-visible { border-color: var(--gold); }
+.tool-row i { font-style: normal; font-size: 26px; line-height: 1.3; }
+.tool-row b { font-size: 15.5px; }
+.tool-row small { font-size: 13px; color: var(--mu); }
 .start-q { margin: 14px 0 8px; font-weight: 700; text-align: center; }
 .start-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .start-btns button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--gold-soft); border: 1.5px solid transparent; border-radius: 12px; cursor: pointer; }
