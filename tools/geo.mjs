@@ -193,6 +193,7 @@ ${AUTHOR}（${AUTHOR_TITLE}）用白話整理投資理財、退休傳承與社�
 ## 關於作者
 - [認識 ${AUTHOR}](${BASE}about.html)：作者介紹與服務
 - [人生目標試算](${BASE}life-plan.html)：買房、買車、退休每個月要存多少
+- [我家的保障缺口](${BASE}cover-map.html)：點一點，看六大保障還缺哪幾個
 
 ## 文章
 ${[...by].map(([k, list]) => `### ${k}\n${list.map(line).join("\n")}`).join("\n\n")}
@@ -203,7 +204,7 @@ ${[...by].map(([k, list]) => `### ${k}\n${list.map(line).join("\n")}`).join("\n\
 }
 
 function sitemap(posts) {
-  const top = ["", "articles.html", "about.html", "life-plan.html", "brief.html"].map(u => `  <url><loc>${BASE}${u}</loc></url>`);
+  const top = ["", "articles.html", "about.html", "life-plan.html", "cover-map.html", "brief.html"].map(u => `  <url><loc>${BASE}${u}</loc></url>`);
   const rows = posts.map(p => `  <url><loc>${BASE}p/${encodeURIComponent(p.id)}.html</loc><lastmod>${ymd(p.updatedAt)}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...top, ...rows].join("\n")}\n</urlset>\n`;
 }
